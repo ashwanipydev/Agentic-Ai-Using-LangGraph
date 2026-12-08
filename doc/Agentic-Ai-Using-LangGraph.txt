@@ -1,0 +1,104 @@
+/**
+     * Agentic Ai Using LangGraph
+     *
+     * PHASE 1- Introduction to Agentic Ai
+     * Goal:
+     * - What are Ai Agentic?
+     * - Difference between LLM apps and Ai Agents.
+     * - Agentic Behaviors: reasoning,planning,memory,tool use,decision-making
+     * - Real-world use cases fo Agentic AI
+     * - Traditional AI Vs Generative AI Vs Agentic AI
+     * - Evolution from Chatbots to autonomous agents
+     * - Limitations of plain LLMs
+     * - Why agents need memory ,tools, workflows, and control logic
+     * - Agent Architecture
+     * - Prompts and system instructions
+     * - Tools
+     * - Memory
+     * - planning
+     * - Reflection
+     * - Environment instructions
+     * - Human Feedback
+     * PHASE 2 - Asynchronous Programing And Pydantic
+     * Goal:
+     * - Asynchronous Programing for AI agents
+     * - async , await, event loops
+     * - Why async is useful for tool calls,APIs,streaming,and multi-agent systems
+     * - Basic API handling
+     * PHASE 3 - LangChain Agent Fundamentals
+     * Goal:
+     * - LangChain basics
+     * - LLM setUp
+     * - Prompts and templates
+     * - Tools
+     * - Agent executor
+     * - Building an end to end single AI agent system
+     * - What is a multi-agent system?
+     * - Agents Roles
+     * - Collaboration between agents
+     * - task delegation
+     * - Sequential and Collaborative execution
+     * - End to end multi-agents system with langChain
+     * PHASE 4 - LangGraph (CORE SECTION)
+     * Goal:
+     * - What is langGraph?
+     * - Why langGraph is required?
+     * - LangChain Vs LangGraph
+     * - Graph-based agent work-flows
+     * - State Management
+     * - Nodes and edges
+     * - State
+     * - Nodes
+     * - Edges
+     * - Conditional edges
+     * - Start and End
+     * - Graph Compilation
+     * - StateGraph
+     * - ChecksPointers
+     * - Message State
+     * - Sequential Workflows
+     * - Parallel Workflows
+     * - Conditional Workflows
+     * - Iterative Workflows
+     * - When to use each workflow pattern
+     * - Basic Chatbot architecture
+     * - Message handling
+     * - User input and AI response flow
+     * - Building a simple agentic chatbot
+     * PHASE 5 - Memory,Planing,Monitoring & Autonomous Systems
+     * Goal:
+     * - Why persistence is required in LangGraph?
+     * - Agent memory
+     * - Short-term memory
+     * - Chat history
+     * - Streaming responses
+     * - Chat Threading
+     * - Conversion Management
+     * - Permanent Chat persistence with database
+     * - Tool integration in langGraph chatbot
+     * - Search tool
+     * - Calculator tool
+     * - API Tool
+     * - RAG in agentic chatbot
+     * - Vector database integration
+     * - Human-in-the-loop workflows
+     * - LangSmith Monitoring
+     * - Debugging agent behavior
+     * PHASE 6 - Deployment & Production Engineering
+     * Goal:
+     * - Dockerizing the Agentic Al chatbot
+     * - FastAPI backend
+     * - Database setup
+     * - GitHub Actions CI/CD
+     * - AWS deployment
+     * - Render free deployment
+     * - Environment variables
+     * - Production folder structure
+     * - Logging and monitoring basics
+     * PHASE 7 - Final Projects: End-to-End Real-World Agentic Al Projects
+     * Goal:
+     * - Build End-to-End Agentic Chatbot with LangGraph, Database, LangSmith, Tools, RAG, HITL, AWS & Render
+     * - Build Your Own ChatGPT Agent with LLMs, LangGraph, FastAPI, LangSmith, ChromaDB, SQLAlchemy & AWS
+     * - Build TripMate AI End-to-End: Multi-Agent Travel Planner with Groq, LangGraph, PostgreSQL & FastAPI
+     * */
+     
