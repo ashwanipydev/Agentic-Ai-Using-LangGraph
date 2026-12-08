@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -44,7 +44,51 @@
           <span></span><span></span>
         </button>
         <div class="breadcrumb"><span>LEARNING PATH</span><i>/</i> Agentic AI Engineering</div>
-        <a class="topbar-link" href="#toolkit">Your toolkit <span aria-hidden="true">↘</span></a>
+        <div class="topbar-actions">
+          <button
+            class="appearance-trigger"
+            id="appearance-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="appearance-panel"
+            aria-label="Customize appearance"
+          >
+            <span class="appearance-trigger-icon" aria-hidden="true">◐</span>
+            <span>Appearance</span>
+          </button>
+          <a class="topbar-link" href="#toolkit">Your toolkit <span aria-hidden="true">↘</span></a>
+          <section class="appearance-panel" id="appearance-panel" aria-label="Appearance settings" hidden>
+            <div class="appearance-panel-heading">
+              <div><span class="section-kicker">MAKE IT YOURS</span><h2>Appearance</h2></div>
+              <button class="appearance-close" id="appearance-close" type="button" aria-label="Close appearance settings">×</button>
+            </div>
+            <div class="appearance-setting">
+              <span class="appearance-label">Color mode</span>
+              <div class="appearance-segmented" role="group" aria-label="Color mode">
+                <button type="button" data-mode-choice="light" aria-pressed="true">Light</button>
+                <button type="button" data-mode-choice="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+            <div class="appearance-setting">
+              <span class="appearance-label">Color theme</span>
+              <div class="theme-options" role="group" aria-label="Color theme">
+                <button type="button" class="theme-choice" data-theme-choice="meadow" aria-pressed="true"><span class="theme-swatch swatch-meadow"></span>Meadow</button>
+                <button type="button" class="theme-choice" data-theme-choice="ocean" aria-pressed="false"><span class="theme-swatch swatch-ocean"></span>Ocean</button>
+                <button type="button" class="theme-choice" data-theme-choice="clay" aria-pressed="false"><span class="theme-swatch swatch-clay"></span>Clay</button>
+                <button type="button" class="theme-choice" data-theme-choice="iris" aria-pressed="false"><span class="theme-swatch swatch-iris"></span>Iris</button>
+              </div>
+            </div>
+            <label class="appearance-setting" for="font-choice">
+              <span class="appearance-label">Type style</span>
+              <select id="font-choice" class="font-choice">
+                <option value="fieldnotes">Fieldnotes · Sans</option>
+                <option value="editorial">Editorial · Serif</option>
+                <option value="geometric">Geometric · Sans</option>
+              </select>
+            </label>
+            <p class="appearance-hint">Your choices preview instantly and are saved on this device.</p>
+          </section>
+        </div>
       </header>
 
       <section class="hero section-wrap">

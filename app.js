@@ -188,7 +188,19 @@ for (const phase of phases) {
 }
 
 const storageKey = "fieldnotes-agentic-ai-progress-v1";
+const appearanceStorageKey = "fieldnotes-agentic-ai-appearance-v1";
+const appearanceOptions = {
+  themes: ["meadow", "ocean", "clay", "iris"],
+  modes: ["light", "dark"],
+  fonts: ["fieldnotes", "editorial", "geometric"]
+};
+const fontFamilies = {
+  fieldnotes: { sans: '"DM Sans", sans-serif', display: '"Manrope", sans-serif' },
+  editorial: { sans: '"Lora", serif', display: '"Lora", serif' },
+  geometric: { sans: '"Space Grotesk", sans-serif', display: '"Space Grotesk", sans-serif' }
+};
 let completed = readProgress();
+let appearance = readAppearance();
 let activeFilter = "all";
 let query = "";
 let toastTimeout;
@@ -200,6 +212,53 @@ const modalBackdrop = document.querySelector("#modal-backdrop");
 const modalContent = document.querySelector("#modal-content");
 const modalClose = document.querySelector("#modal-close");
 const toast = document.querySelector("#toast");
+
+function readAppearance() {
+  const defaults = { theme: "meadow", mode: "light", font: "fieldnotes" };
+  try {
+    const saved = JSON.parse(localStorage.getItem(appearanceStorageKey) || "null");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaults;
+    return {
+      theme: appearanceOptions.themes.includes(saved.theme) ? saved.theme : defaults.theme,
+      mode: appearanceOptions.modes.includes(saved.mode) ? saved.mode : defaults.mode,
+      font: appearanceOptions.fonts.includes(saved.font) ? saved.font : defaults.font
+    };
+  } catch (error) {
+    console.warn("Could not read saved appearance preferences.", error);
+    return defaults;
+  }
+}
+
+function persistAppearance() {
+  try {
+    localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
+  } catch (error) {
+    console.warn("Could not save appearance preferences.", error);
+    showToast("Appearance preferences could not be saved in this browser.");
+  }
+}
+
+function applyAppearance() {
+  document.body.dataset.theme = appearance.theme;
+  document.body.dataset.mode = appearance.mode;
+  const fonts = fontFamilies[appearance.font];
+  document.body.style.setProperty("--sans", fonts.sans);
+  document.body.style.setProperty("--display", fonts.display);
+  document.querySelectorAll("[data-mode-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.modeChoice === appearance.mode));
+  });
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === appearance.theme));
+  });
+  document.querySelector("#font-choice").value = appearance.font;
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.body).getPropertyValue("--paper").trim();
+}
+
+function closeAppearance() {
+  document.querySelector("#appearance-panel").hidden = true;
+  document.querySelector("#appearance-trigger").setAttribute("aria-expanded", "false");
+}
 
 function readProgress() {
   try {
@@ -371,6 +430,41 @@ function applyFilters() {
 }
 
 renderNavigation();
+applyAppearance();
+document.querySelector("#appearance-trigger").addEventListener("click", (event) => {
+  const panel = document.querySelector("#appearance-panel");
+  const isOpening = panel.hidden;
+  panel.hidden = !isOpening;
+  event.currentTarget.setAttribute("aria-expanded", String(isOpening));
+  if (isOpening) panel.querySelector("[data-mode-choice]")?.focus();
+});
+document.querySelector("#appearance-close").addEventListener("click", () => {
+  closeAppearance();
+  document.querySelector("#appearance-trigger").focus();
+});
+document.querySelectorAll("[data-mode-choice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    appearance.mode = button.dataset.modeChoice;
+    applyAppearance();
+    persistAppearance();
+  });
+});
+document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    appearance.theme = button.dataset.themeChoice;
+    applyAppearance();
+    persistAppearance();
+  });
+});
+document.querySelector("#font-choice").addEventListener("change", (event) => {
+  appearance.font = event.currentTarget.value;
+  applyAppearance();
+  persistAppearance();
+});
+document.addEventListener("click", (event) => {
+  const panel = document.querySelector("#appearance-panel");
+  if (!panel.hidden && !event.target.closest("#appearance-panel, #appearance-trigger")) closeAppearance();
+});
 document.querySelector("#phase-nav").addEventListener("click", (event) => {
   const link = event.target.closest("[data-nav-phase]");
   if (!link) return;
@@ -454,6 +548,10 @@ modalContent.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeLesson();
+    if (!document.querySelector("#appearance-panel").hidden) {
+      closeAppearance();
+      document.querySelector("#appearance-trigger").focus();
+    }
     document.querySelector("#sidebar").classList.remove("open");
     document.querySelector("#mobile-scrim").classList.remove("visible");
   }
