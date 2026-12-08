@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta
+      name="description"
+      content="An interactive 90-day roadmap for learning, building, and shipping production-ready agentic AI systems."
+    />
+    <title>Fieldnotes — Agentic AI, built by doing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#top" aria-label="Fieldnotes home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>fieldnotes<span class="brand-period">.</span></span>
+      </a>
+      <div class="sidebar-label">YOUR CURRICULUM</div>
+      <nav class="phase-nav" id="phase-nav" aria-label="Roadmap phases"></nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-icon">✳</span>
+          <p>Build more than you watch.<br /><span>Your future self will thank you.</span></p>
+        </div>
+        <a class="github-link" href="https://github.com/" target="_blank" rel="noreferrer">
+          Made for curious minds <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <main id="top">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Open curriculum menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+        <div class="breadcrumb"><span>LEARNING PATH</span><i>/</i> Agentic AI Engineering</div>
+        <a class="topbar-link" href="#toolkit">Your toolkit <span aria-hidden="true">↘</span></a>
+      </header>
+
+      <section class="hero section-wrap">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> A 90-DAY BUILDING JOURNEY</div>
+          <h1>From curious<br />to <em>production-ready.</em></h1>
+          <p class="hero-description">
+            A hands-on path into agentic AI. Learn the ideas, write the code, and ship
+            systems that solve real problems — one focused day at a time.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#roadmap">Explore the roadmap <span>↓</span></a>
+            <span class="hero-caption">7 phases <b>·</b> 90 days <b>·</b> 3 real projects</span>
+          </div>
+          <div class="hero-stats">
+            <div><strong>90</strong><span>days of learning</span></div>
+            <div><strong>07</strong><span>learning phases</span></div>
+            <div><strong>03</strong><span>shipped projects</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of connected agent workflow nodes">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-spark spark-one">✳</div>
+          <div class="art-spark spark-two">✦</div>
+          <div class="art-card card-input"><span class="art-card-icon">⌘</span><span>human input</span><i></i></div>
+          <div class="art-card card-agent"><span class="agent-glyph">✳</span><strong>agent</strong><small>reason · act · reflect</small></div>
+          <div class="art-card card-tool"><span class="tool-glyph">↗</span><span>search tool</span><i></i></div>
+          <div class="art-card card-memory"><span class="memory-glyph">▤</span><span>memory</span></div>
+          <div class="art-wire wire-a"></div><div class="art-wire wire-b"></div>
+          <div class="art-wire wire-c"></div><div class="art-wire wire-d"></div>
+          <div class="art-caption">A SYSTEM, NOT JUST A PROMPT <span>01 — 07</span></div>
+        </div>
+        <div class="hero-side-label">LEARN BY BUILDING · 2025—26</div>
+      </section>
+
+      <section class="progress-section section-wrap" aria-label="Your learning progress">
+        <div class="progress-heading">
+          <div><span class="section-kicker">YOUR MOMENTUM</span><h2>Every day adds up.</h2></div>
+          <div class="progress-count"><strong id="progress-count">0</strong><span> / 90 days</span></div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div><span class="progress-marker"></span></div>
+        <div class="progress-foot"><span id="progress-message">Your first step is the hardest. Start anywhere.</span><button id="reset-progress" class="text-button">Reset progress</button></div>
+      </section>
+
+      <section class="roadmap section-wrap" id="roadmap">
+        <div class="section-heading">
+          <div><span class="section-kicker">THE CURRICULUM</span><h2>A path with purpose.</h2></div>
+          <p>Each phase builds on the last. Take it at your pace; the work is what matters.</p>
+        </div>
+        <div class="roadmap-tools">
+          <div class="phase-filters" id="phase-filters" aria-label="Filter by phase"></div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Find a topic or day…" aria-label="Search lessons" /><kbd>⌘ K</kbd></label>
+        </div>
+        <div class="phase-list" id="phase-list"></div>
+      </section>
+
+      <section class="project-section section-wrap" id="projects">
+        <div class="section-heading">
+          <div><span class="section-kicker">MAKE IT REAL</span><h2>Three builds. One big leap.</h2></div>
+          <p>Projects are where concepts become instincts. Ship something useful, then make it better.</p>
+        </div>
+        <div class="project-grid">
+          <article class="project-card project-one reveal">
+            <div class="project-top"><span class="project-number">01 / MONTH ONE</span><span class="project-icon">⌁</span></div>
+            <h3>Research<br />assistant</h3>
+            <p>A focused multi-agent system that researches a question, organizes evidence, and writes a grounded answer.</p>
+            <div class="project-tags"><span>LangChain</span><span>Tools</span><span>Multi-agent</span></div>
+            <div class="project-outcome"><span>THE OUTCOME</span><b>Single & multi-agent foundations</b></div>
+          </article>
+          <article class="project-card project-two reveal">
+            <div class="project-top"><span class="project-number">02 / MONTH TWO</span><span class="project-icon">▤</span></div>
+            <h3>Your own<br />ChatGPT agent</h3>
+            <p>A persistent assistant that answers from your documents, remembers threads, and asks before sensitive actions.</p>
+            <div class="project-tags"><span>LangGraph</span><span>RAG</span><span>FastAPI</span></div>
+            <div class="project-outcome"><span>THE OUTCOME</span><b>Memory, retrieval & human approval</b></div>
+          </article>
+          <article class="project-card project-three reveal">
+            <div class="project-top"><span class="project-number">03 / FINAL BUILD</span><span class="project-icon">↗</span></div>
+            <h3>TripMate<br />travel planner</h3>
+            <p>A collaborative travel-planning team that researches places and turns preferences into a practical itinerary.</p>
+            <div class="project-tags"><span>Multi-agent</span><span>PostgreSQL</span><span>Deployment</span></div>
+            <div class="project-outcome"><span>THE OUTCOME</span><b>Three deployed, portfolio-ready builds</b></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="toolkit section-wrap" id="toolkit">
+        <div class="toolkit-copy">
+          <span class="section-kicker">YOUR WORKBENCH</span>
+          <h2>The right tools<br />for the right job.</h2>
+          <p>A practical stack, introduced as the roadmap calls for it. You do not need to learn it all on day one.</p>
+          <a class="inline-link" href="https://python.langchain.com/docs/introduction/" target="_blank" rel="noreferrer">Start with the foundations <span>↗</span></a>
+        </div>
+        <div class="toolkit-grid">
+          <div class="tool-item"><span class="tool-index">01</span><span class="tool-logo logo-python">Py</span><div><b>Python</b><small>Language</small></div></div>
+          <div class="tool-item"><span class="tool-index">02</span><span class="tool-logo logo-langchain">⌁</span><div><b>LangChain</b><small>LLM & tools</small></div></div>
+          <div class="tool-item"><span class="tool-index">03</span><span class="tool-logo logo-graph">◉</span><div><b>LangGraph</b><small>Orchestration</small></div></div>
+          <div class="tool-item"><span class="tool-index">04</span><span class="tool-logo logo-fastapi">ϟ</span><div><b>FastAPI</b><small>API layer</small></div></div>
+          <div class="tool-item"><span class="tool-index">05</span><span class="tool-logo logo-pydantic">◇</span><div><b>Pydantic</b><small>Validation</small></div></div>
+          <div class="tool-item"><span class="tool-index">06</span><span class="tool-logo logo-db">▦</span><div><b>PostgreSQL</b><small>Persistence</small></div></div>
+          <div class="tool-item"><span class="tool-index">07</span><span class="tool-logo logo-chroma">◌</span><div><b>ChromaDB</b><small>Vector search</small></div></div>
+          <div class="tool-item"><span class="tool-index">08</span><span class="tool-logo logo-ops">⌘</span><div><b>Docker + CI/CD</b><small>Production</small></div></div>
+        </div>
+      </section>
+
+      <section class="study-section section-wrap">
+        <div class="study-mark">✳</div>
+        <div><span class="section-kicker">A NOTE TO YOUR FUTURE SELF</span><h2>Don't just watch the tutorial.</h2><p>Understand the concept. Sketch the architecture. Write the code yourself. Break it, debug it, and explain what you learned. That's how you become the engineer who can build without a step-by-step guide.</p></div>
+        <div class="study-steps"><span>01 <b>Learn</b></span><span>02 <b>Build</b></span><span>03 <b>Reflect</b></span></div>
+      </section>
+
+      <footer class="footer section-wrap">
+        <a class="brand" href="#top"><span class="brand-mark"><span></span><span></span><span></span></span><span>fieldnotes<span class="brand-period">.</span></span></a>
+        <p>A 90-day field guide to building thoughtful AI systems.</p>
+        <a href="#top" class="back-top">Back to top ↑</a>
+      </footer>
+    </main>
+    <div class="mobile-scrim" id="mobile-scrim"></div>
+    <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+      <section class="lesson-modal" id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" aria-label="Close lesson">×</button>
+        <div id="modal-content"></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
