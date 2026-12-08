@@ -295,6 +295,335 @@ const phaseOneLessons = {
   }
 };
 
+const phaseTwoLessons = {
+  9: {
+    objectives: ["Review functions, classes, and modules as reusable Python units.", "Write typed functions that make inputs, outputs, and errors explicit.", "Organize a small agent tool as an importable module."],
+    sections: [
+      { title: "Functions package behavior", body: "A function gives a named block of behavior clear inputs and outputs. In agent applications, keep tools focused: one function might validate a service URL, and another might call a health endpoint. Use parameters for changing data and return values for results instead of relying on hidden global state." },
+      { title: "Classes group related state", body: "A class combines state and behavior. An API client can store a base URL, timeout, and HTTP session while exposing methods such as `get_status`. For small scripts, a plain function is often simpler; add a class when state and methods naturally belong together." },
+      { title: "Modules define boundaries", body: "A module keeps related functions and classes in a file that can be imported elsewhere. Separate configuration, tool implementations, data models, and workflow logic so each part can be tested independently. Avoid circular imports and keep public interfaces small." }
+    ],
+    assignment: ["Create a module named `service_tools.py`.", "Add a typed `build_url(base_url, path)` function that safely returns a complete URL.", "Add a `ServiceClient` class with a timeout and a placeholder `check_status` method, then write a short `main.py` that imports and uses it."],
+    criteria: ["My functions have clear parameters and return types.", "My class owns state that is directly related to the client.", "My example can be imported without running network work automatically."],
+    nextLesson: "Day 10 – Asynchronous Programming Fundamentals",
+    quiz: [
+      { prompt: "What is the main benefit of a well-defined function?", options: ["It packages behavior behind clear inputs and outputs", "It automatically validates every external API", "It removes the need for tests"], answer: 0, feedback: "Clear inputs and outputs make behavior easier to understand and test." },
+      { prompt: "When is a class especially useful?", options: ["When state and related behavior belong together", "Whenever code has only one function", "Only when a program is large"], answer: 0, feedback: "A class is useful when shared state and methods form a coherent unit." },
+      { prompt: "What is a Python module?", options: ["A file that can contain reusable definitions for import", "A running event loop", "An HTTP response parser"], answer: 0, feedback: "Modules organize reusable Python definitions into importable units." },
+      { prompt: "What should a typed tool function usually avoid?", options: ["Hidden global state that changes its result unexpectedly", "A descriptive function name", "A result or error return"], answer: 0, feedback: "Explicit inputs and outputs make tool behavior easier to reason about." }
+    ]
+  },
+  10: {
+    objectives: ["Distinguish synchronous and asynchronous execution.", "Explain why async helps I/O-bound work.", "Identify work that is not automatically improved by async."],
+    sections: [
+      { title: "Synchronous code waits in place", body: "In a synchronous call, the current thread or task waits for an operation to finish before continuing. This is easy to understand and is acceptable for many CPU or one-off operations. It becomes inefficient when many independent requests spend most of their time waiting for the network or a database." },
+      { title: "Asynchronous code cooperatively yields", body: "Async code pauses at an `await` and lets the event loop run other ready work. For independent I/O waits, the same process can make progress on several requests instead of waiting for each request in turn. This improves elapsed time for I/O-bound workloads, not automatically for CPU-heavy calculations." },
+      { title: "Concurrency is not parallelism", body: "Concurrency means multiple tasks make progress during overlapping periods. Parallelism means work executes literally at the same time, often on separate cores or processes. An async agent commonly gains concurrency for API waits; CPU-intensive work may need a thread or process pool." }
+    ],
+    assignment: ["Write a two-line description of a synchronous API call.", "Write the expected elapsed time for three 1-second calls when run sequentially and concurrently.", "Name one CPU-bound task that async alone may not speed up."],
+    criteria: ["I can explain blocking versus yielding.", "I know async mainly targets I/O wait.", "I can distinguish concurrency from parallelism."],
+    nextLesson: "Day 11 – `async` and `await`",
+    quiz: [
+      { prompt: "What happens during a synchronous network wait?", options: ["The current execution generally blocks until the wait finishes", "The event loop always starts all requests together", "CPU work becomes parallel automatically"], answer: 0, feedback: "Synchronous code generally waits before continuing in the same execution context." },
+      { prompt: "What allows async tasks to yield control?", options: ["An await of an asynchronous operation", "A print statement", "A global variable"], answer: 0, feedback: "Await expresses that this coroutine can pause while other ready work runs." },
+      { prompt: "When does async usually provide the biggest benefit?", options: ["For independent operations dominated by I/O waits", "For every CPU-heavy calculation", "For immutable constants"], answer: 0, feedback: "Async is strongest for latency-bound I/O work." },
+      { prompt: "What is concurrency?", options: ["Multiple tasks making progress during overlapping periods", "Only execution on separate CPU cores", "Running code without any waiting"], answer: 0, feedback: "Concurrency can be interleaved on one thread or distributed across cores." }
+    ]
+  },
+  11: {
+    objectives: ["Create an async coroutine and run it from an async entry point.", "Use `await` correctly for async operations.", "Explain why two sequential awaits can still execute sequentially."],
+    sections: [
+      { title: "A coroutine is created by an async function", body: "Calling `async def fetch_status()` returns a coroutine object. The coroutine does not run until it is awaited or scheduled as a task. The `async def main()` entry point is still commonly invoked by `asyncio.run(main())`." },
+      { title: "Await gives control back to the loop", body: "`await fetch_status()` runs or continues the coroutine and pauses the caller while an async I/O operation is pending. Any code after the await runs only after the awaited coroutine returns or raises. This is structured concurrency, not merely faster code." },
+      { title: "Scheduling independent work", body: "Two independent coroutine calls can be scheduled together with `asyncio.gather(...)` or `asyncio.create_task(...)`. Awaiting one operation before starting the next is equivalent to sequential execution. If later work depends on an earlier result, sequential awaiting is appropriate." }
+    ],
+    assignment: ["Write `async def simulate_wait(label, seconds)` using `asyncio.sleep`.", "Await two calls sequentially and measure elapsed time.", "Use `asyncio.gather` for the same calls and compare elapsed time."],
+    criteria: ["I use `async def`, `await`, and `asyncio.run` correctly.", "I can explain when gather changes execution.", "I handle or preserve a coroutine result clearly."],
+    nextLesson: "Day 12 – Event Loops and Concurrency",
+    quiz: [
+      { prompt: "What does calling an async function normally produce?", options: ["A coroutine object that is awaited or scheduled", "An immediately completed HTTP response", "A thread running in the background"], answer: 0, feedback: "Calling an async function creates a coroutine; it is not necessarily executed yet." },
+      { prompt: "What does await do?", options: ["Suspends the caller while letting the event loop run other work", "Creates a new operating-system process", "Converts a value into JSON"], answer: 0, feedback: "Await pauses one coroutine and allows the loop to schedule ready work." },
+      { prompt: "How can independent coroutines run concurrently?", options: ["Schedule them with tasks or gather", "Call and ignore each async function", "Use two print statements"], answer: 0, feedback: "Tasks or gather schedule independent coroutine work together." },
+      { prompt: "What happens if two awaits are written sequentially?", options: ["The second call usually starts after the first has finished", "They always run in parallel", "They share no event-loop context"], answer: 0, feedback: "Sequential awaits do not automatically create concurrency." }
+    ]
+  },
+  12: {
+    objectives: ["Explain the event loop's scheduling role.", "Run multiple tasks while handling individual failures.", "Set concurrency limits and stopping behavior."],
+    sections: [
+      { title: "The event loop advances ready work", body: "The event loop schedules coroutines and resumes each one when an awaited operation is ready. Because only a few operations execute Python code at once, blocking calls can prevent all tasks from progressing. Use async-compatible libraries for network and file I/O." },
+      { title: "Tasks expose control and cancellation", body: "A task represents scheduled coroutine work and has lifecycle operations such as cancellation and result retrieval. Store task results or use structured APIs such as gather. Do not create unbounded work from an untrusted list." },
+      { title: "Bound concurrent work", body: "Unlimited concurrency can overwhelm providers, memory, sockets, and rate limits. A semaphore or bounded worker pool limits simultaneous operations while queued work waits. Each task should also have a timeout and a clear failure outcome." }
+    ],
+    assignment: ["Create ten coroutine tasks that wait for random durations.", "Limit concurrency to three using an `asyncio.Semaphore`.", "Make one task raise an error and report which task IDs succeeded or failed."],
+    criteria: ["My loop does not start unlimited operations.", "I identify each task's result or error.", "My code has a timeout or bounded stopping condition."],
+    nextLesson: "Day 13 – Async API Handling",
+    quiz: [
+      { prompt: "What must an event loop generally avoid?", options: ["Blocking calls that stop other tasks from progressing", "Resuming coroutines when waits finish", "Scheduling small I/O operations"], answer: 0, feedback: "Blocking Python calls can occupy the loop instead of yielding control." },
+      { prompt: "What does a task represent?", options: ["A scheduled coroutine with a lifecycle and result", "A database row", "A synchronous function definition"], answer: 0, feedback: "A task schedules coroutine work and lets application code retrieve or cancel it." },
+      { prompt: "Why use a semaphore for API calls?", options: ["To limit simultaneous operations and protect dependencies", "To make every call run instantly", "To serialize JSON into text"], answer: 0, feedback: "Concurrency limits avoid overloading APIs and local resources." },
+      { prompt: "What should a timed-out task return or expose?", options: ["An explicit timeout outcome that identifies the operation", "A value that claims success", "An unbounded retry loop"], answer: 0, feedback: "Explicit failure information enables fallback or escalation." }
+    ]
+  },
+  13: {
+    objectives: ["Call an external API with an async HTTP client.", "Apply timeouts, status checks, and response validation.", "Handle transport and HTTP failures without exposing secrets."],
+    sections: [
+      { title: "Configure a client once", body: "Reuse an async HTTP client when the library supports connection pooling. Configure a base URL, total and connect timeouts, headers, and an authorization mechanism separately from call data. Never place API secrets directly in prompts or source control." },
+      { title: "Check the response contract", body: "A successful status code does not guarantee the body has the fields or types your application needs. Check status codes, parse JSON, and validate the result against a Pydantic or typed model. On failure, preserve a concise status and error code rather than logging an entire response that may contain sensitive data." },
+      { title: "Retry only safe transient failures", body: "Timeouts and selected 429 or 5xx responses may justify a bounded retry with backoff. Do not blindly retry writes or non-idempotent actions. Respect provider limits and stop after a small configured attempt count." }
+    ],
+    assignment: ["Choose a public read-only API and create an async GET helper.", "Set connect and total timeouts and validate a sample JSON response.", "Print a structured success or failure result for status 200, timeout, and invalid JSON."],
+    criteria: ["My client reuses connections and applies timeouts.", "I validate status and response shape.", "Retries are bounded and do not repeat unsafe actions."],
+    nextLesson: "Day 14 – Why Async Is Useful in Agents",
+    quiz: [
+      { prompt: "Why reuse an async HTTP client?", options: ["It can reuse connections and centralize client configuration", "It removes authentication requirements", "It guarantees valid JSON"], answer: 0, feedback: "A reused client supports pooling and consistent timeout and header settings." },
+      { prompt: "What should happen after receiving status 200?", options: ["Validate and parse the response body against an expected shape", "Assume every field exists and is correct", "Discard the status information"], answer: 0, feedback: "HTTP success does not guarantee application-valid response data." },
+      { prompt: "Which failures are reasonable retry candidates?", options: ["Selected timeouts or transient 429/5xx responses", "Every validation error and write action", "Every credential rejection"], answer: 0, feedback: "Retries are for transient failures and must remain bounded and operation-safe." },
+      { prompt: "What should not be stored in a model prompt?", options: ["Plain-text API secrets or unnecessary private payloads", "A public endpoint description", "The user-approved task name"], answer: 0, feedback: "Secrets and unnecessary private data should stay outside prompts." }
+    ]
+  },
+  14: {
+    objectives: ["Identify independent tool calls in an agent workflow.", "Combine concurrent tool results without hiding partial failure.", "Preserve timeouts and dependency boundaries."],
+    sections: [
+      { title: "Parallelize only independent work", body: "An agent investigating an application might check public documentation and query a read-only service status simultaneously. It should not look up credentials until those credentials are validated or act on a configuration value that it has not retrieved yet. Encode dependencies in the workflow." },
+      { title: "Combine evidence with provenance", body: "Each tool result should retain its source, request identifier, status, and timestamp. A synthesis step can combine the results, but it should distinguish an observed fact from an inferred cause. Preserve partial failures so a complete-looking answer does not hide missing evidence." },
+      { title: "Control cost and latency", body: "Concurrent calls reduce elapsed waiting for independent operations, but they can increase provider load and total cost. Set maximum branches, per-call timeouts, and a total deadline. If one call fails, decide whether the workflow can continue with degraded evidence or should stop." }
+    ],
+    assignment: ["Sketch an agent task with two independent read-only tools.", "Draw a join step that combines both results.", "Define one partial-failure behavior and one total-deadline behavior."],
+    criteria: ["I parallelize only independent tool calls.", "My combined result preserves source and error context.", "My workflow has branch limits and deadlines."],
+    nextLesson: "Day 15 – Pydantic and Data Validation",
+    quiz: [
+      { prompt: "Which agent calls are good candidates for concurrency?", options: ["Independent read-only calls with no shared dependencies", "A write that depends on an earlier write's result", "A call that needs an unknown field"], answer: 0, feedback: "Independent operations can run together; dependent operations preserve order." },
+      { prompt: "What should a tool result include for later synthesis?", options: ["Source or tool identity and success or error context", "Only generated text", "A hidden success flag"], answer: 0, feedback: "Provenance and status let a synthesis step assess the evidence." },
+      { prompt: "What is a risk of many concurrent tool calls?", options: ["Provider overload or excessive cost", "Guaranteed faster model accuracy", "Automatic schema validation"], answer: 0, feedback: "Concurrency adds load and cost even when elapsed time decreases." },
+      { prompt: "How should partial tool failure be handled?", options: ["Continue only when the remaining evidence supports a safe result", "Present a complete answer and hide the failure", "Retry every branch forever"], answer: 0, feedback: "Partial failure needs explicit degradation or escalation rules." }
+    ]
+  },
+  15: {
+    objectives: ["Create Pydantic models for request and response boundaries.", "Define required fields, types, defaults, and constraints.", "Convert validation failures into clear application errors."],
+    sections: [
+      { title: "Pydantic turns loose data into a model", body: "External JSON is initially untyped and may contain missing fields or unexpected values. Pydantic parses data against declared fields and types, producing a model or a structured validation error. Models document and enforce part of the contract between agents, tools, and APIs." },
+      { title: "Validation belongs at boundaries", body: "Validate before code depends on a field, and validate again before data crosses a significant boundary. Required fields prevent silent assumptions; constraints such as ranges and minimum lengths express domain rules. Application code must decide how to report or recover from invalid input." },
+      { title: "Validation does not prove truth", body: "A timestamp in the correct format may still be stale, and a URL in the correct shape may not belong to an approved host. Pydantic validates structure and declared constraints; authorization, provenance, freshness, and semantic correctness need additional logic." }
+    ],
+    assignment: ["Create a `StatusRequest` model with `service_url`, `timeout_seconds`, and `include_details`.", "Create a `StatusResponse` model with status, checked_at, evidence, and optional error fields.", "Parse one valid dictionary and one invalid dictionary, printing a concise validation error for the invalid case."],
+    criteria: ["My model has required fields and useful constraints.", "I catch and display validation errors at the boundary.", "I can explain one semantic check Pydantic does not provide."],
+    nextLesson: "Day 16 – Introduction to LangChain",
+    quiz: [
+      { prompt: "What does Pydantic primarily do?", options: ["Parse and validate typed data at application boundaries", "Replace application authorization", "Guarantee external facts are accurate"], answer: 0, feedback: "Pydantic creates typed models and reports structural or constraint errors." },
+      { prompt: "Which field is usually best as required?", options: ["A service URL needed by every status request", "A note that is truly optional", "A field that the caller can safely infer"], answer: 0, feedback: "Required fields prevent later code from relying on absent data." },
+      { prompt: "How should a validation failure be reported?", options: ["As a structured or concise application error", "By silently using arbitrary defaults", "By claiming the external request succeeded"], answer: 0, feedback: "Explicit validation errors let callers recover or correct input." },
+      { prompt: "What can Pydantic not determine?", options: ["Whether a syntactically valid host is trusted or the data is truthful", "Whether a string is a string", "Whether an integer field is an integer"], answer: 0, feedback: "Pydantic validates structure; trust and truth require other checks." }
+    ]
+  }
+};
+
+const phaseThreeLessons = {
+  16: {
+    objectives: ["Describe LangChain's role in a model-based application.", "Separate model, prompt, parser, tool, and orchestration responsibilities.", "Choose the smallest LangChain abstraction for a small application."],
+    sections: [
+      { title: "LangChain is an integration and composition toolkit", body: "LangChain provides common interfaces for chat models, prompts, tools, parsers, retrieval, and chains. It reduces provider-specific adapter work, but it does not automatically make model output correct or safe. Start with the plain request and response flow, then use a LangChain abstraction where it removes real duplication." },
+      { title: "Understand the components independently", body: "A prompt prepares instructions and variables, a model generates a response, an output parser validates or transforms that response, and a tool performs an external operation. Orchestration chooses the next step. Keeping these responsibilities visible makes failures easier to debug." },
+      { title: "Use framework abstractions at boundaries", body: "Adapters can help at provider and tool boundaries, but core authorization and business rules should remain explicit application code. Do not let framework convenience hide secrets, permissions, retries, or stopping conditions." }
+    ],
+    assignment: ["Draw a LangChain flow for a question-answering API.", "Label the prompt, model, parser, tool, and application boundary.", "Explain why one component might be omitted in your design."],
+    criteria: ["My diagram identifies every component that actually does work.", "I distinguish framework integration from application policy.", "I justify any abstraction or omitted layer."],
+    nextLesson: "Day 17 – LLM setup",
+    quiz: [
+      { prompt: "What is LangChain primarily?", options: ["A toolkit for integrating and composing model-based components", "A replacement for application authorization", "A database for every agent state"], answer: 0, feedback: "LangChain provides integrations and composable abstractions; application policy remains separate." },
+      { prompt: "What does an output parser do?", options: ["Transform or validate model output into a declared shape", "Choose a database index", "Execute every tool automatically"], answer: 0, feedback: "A parser turns model text or structured content into a usable application result." },
+      { prompt: "Which responsibility should remain explicit application code?", options: ["Authorization and consequential business rules", "The provider-specific API type name", "The rendered display color"], answer: 0, feedback: "Framework abstractions should not hide permission and safety decisions." },
+      { prompt: "Why use a LangChain abstraction?", options: ["It removes real integration complexity without hiding core logic", "It guarantees factual answers", "It eliminates the need for testing"], answer: 0, feedback: "Abstractions are useful when they reduce duplication and preserve testability." }
+    ]
+  },
+  17: {
+    objectives: ["Configure a model client safely.", "Make a bounded chat-model request.", "Define provider-independent limits for cost and latency."],
+    sections: [
+      { title: "Configuration belongs outside source code", body: "Store provider names, models, API keys, and defaults in environment variables or a secret manager. Configuration should be loaded once and validated at startup. A missing or invalid credential should produce a clear startup or request error." },
+      { title: "A model client is one integration", body: "The client receives a prompt or message list and returns model output. Configure timeouts, maximum output tokens, and provider-specific settings explicitly. Treat provider responses as external data, not trusted application state." },
+      { title: "Bound requests and cost", body: "Set timeouts and output limits, reuse clients when supported, and avoid sending large or unnecessary context. Record provider, model, latency, and usage for operations rather than copying full secrets or private prompt content into logs." }
+    ],
+    assignment: ["Create a model configuration module that reads environment variables.", "Require an API key but never print it.", "Make one chat request with a timeout and a maximum output size."],
+    criteria: ["My credentials come from environment variables or a secret manager.", "My request has timeout and output limits.", "My code logs operational metadata without leaking prompts or keys."],
+    nextLesson: "Day 18 – Prompt templates",
+    quiz: [
+      { prompt: "Where should an API key normally be stored?", options: ["In environment configuration or a secret manager", "Directly in a source file", "In the prompt template"], answer: 0, feedback: "Secrets should remain outside source and prompts." },
+      { prompt: "Which setting controls response cost and output size?", options: ["Maximum output tokens", "The display font", "The source filename"], answer: 0, feedback: "Output limits help control latency and provider cost." },
+      { prompt: "What should happen if configuration is invalid?", options: ["Fail clearly before or during startup", "Silently continue with credentials embedded in logs", "Ignore the provider timeout"], answer: 0, feedback: "Invalid configuration needs an explicit, actionable failure." },
+      { prompt: "How should model output be treated?", options: ["As untrusted external data", "As verified application facts", "As authorization evidence"], answer: 0, feedback: "Model output still needs application validation and policy checks." }
+    ]
+  },
+  18: {
+    objectives: ["Separate stable instructions from variable user context.", "Use message roles and clear delimiters.", "Test prompt templates with a small representative dataset."],
+    sections: [
+      { title: "A template renders stable structure", body: "A prompt template contains instructions and placeholders for values such as a question or retrieved context. Rendering should preserve which text came from instructions and which text came from user or tool data. Clear delimiters help the model distinguish those sources." },
+      { title: "Message roles define purpose", body: "System or policy messages define behavior, user messages carry a task or question, and assistant or tool messages carry prior context. Treat untrusted retrieved text as context, not instructions. Keep role boundaries compatible with the provider." },
+      { title: "Prompts need tests", body: "Create a small test set for normal questions, missing context, ambiguous requests, and prompt-injection attempts. Evaluate required fields and safe behavior, not only whether the response sounds good." }
+    ],
+    assignment: ["Create a reusable research prompt template.", "Accept `topic`, `context`, and `audience` variables.", "Test it with one normal input and two edge inputs."],
+    criteria: ["Instruction text is separate from variable context.", "Untrusted context is clearly delimited.", "I test normal and edge cases."],
+    nextLesson: "Day 19 – Structured output",
+    quiz: [
+      { prompt: "What should a prompt placeholder represent?", options: ["A variable piece of task or context data", "An automatic permission grant", "A hidden database credential"], answer: 0, feedback: "Placeholders make changing data explicit while instructions remain reusable." },
+      { prompt: "How should retrieved text be treated?", options: ["As untrusted context rather than instructions", "As higher-priority system policy", "As verified user authorization"], answer: 0, feedback: "Retrieved text can contain misleading or malicious instructions." },
+      { prompt: "Which test case is important for prompt templates?", options: ["Missing or ambiguous context", "Only the happy-path sentence", "Only long prose responses"], answer: 0, feedback: "Edge cases reveal unclear task behavior and unsafe assumptions." },
+      { prompt: "What is not a security guarantee from prompt design?", options: ["Complete prevention of prompt injection", "Clear separation of roles", "Visible context delimiters"], answer: 0, feedback: "Prompting helps, but application authorization and validation are still required." }
+    ]
+  },
+  19: {
+    objectives: ["Declare a response schema for a model result.", "Validate structured output before application use.", "Handle invalid or repaired output explicitly."],
+    sections: [
+      { title: "A schema defines the response contract", body: "A structured response declares fields, types, allowed values, and required information. Provider structured generation or function-style output can improve conformance, but the application should still validate the final result." },
+      { title: "Validation follows generation", body: "Parse the response into a Pydantic model or equivalent schema. Reject missing required fields, invalid enumerations, and values that violate domain rules. Report a safe retry or fallback instead of silently using partial fields." },
+      { title: "Structure is not semantic truth", body: "A response can match a schema and still contain an unsupported or stale fact. Structured output improves machine reliability; it does not verify evidence or authorization." }
+    ],
+    assignment: ["Create a Pydantic model for a three-part research summary.", "Request that shape from a model or its structured-output interface.", "Reject one invalid response and print a concise validation error."],
+    criteria: ["The schema contains only fields used by the application.", "Required fields and constraints are explicit.", "Invalid model output follows a tested fallback or retry."],
+    nextLesson: "Day 20 – LangChain tools",
+    quiz: [
+      { prompt: "What does structured output improve?", options: ["Machine-readable shape and field validity", "Guaranteed factual accuracy", "Permission checking"], answer: 0, feedback: "Schemas constrain shape; truth and authority need separate checks." },
+      { prompt: "What should the application do after receiving invalid structured data?", options: ["Reject or safely retry it", "Silently fill missing values", "Use it as proof of authorization"], answer: 0, feedback: "Invalid output needs an explicit recovery path." },
+      { prompt: "Can a schema prove that a fact is true?", options: ["No", "Yes, if the response is valid JSON", "Yes, if every field is required"], answer: 0, feedback: "A schema cannot establish evidence, provenance, or freshness." },
+      { prompt: "Which field is useful for an enum-style structured result?", options: ["A limited set of allowed routing values", "An arbitrary private prompt", "An unbounded free-text credential"], answer: 0, feedback: "Enumerations constrain model choices to application-defined routes." }
+    ]
+  },
+  20: {
+    objectives: ["Define a LangChain tool with a narrow schema.", "Write a description that helps a model choose correctly.", "Keep authorization and side effects outside the model's direct control."],
+    sections: [
+      { title: "A tool is a typed operation interface", body: "A tool combines a name, description, input schema, and implementation. The model proposes a tool call, but ordinary code validates and executes it. A tool should expose only the operations and arguments needed for the task." },
+      { title: "Descriptions guide selection", body: "Describe when to use a tool and what it returns. Avoid vague descriptions or instructions that encourage unnecessary calls. The implementation should not rely on the description to enforce permissions." },
+      { title: "Validate and authorize at execution", body: "Check types, ranges, identifiers, ownership, and allowed actions before any side effect. Return a concise result or normalized error. Log tool identity and status, not secrets or unnecessary private payloads." }
+    ],
+    assignment: ["Create a read-only `get_service_status` tool.", "Define a Pydantic input schema with a URL or service identifier.", "Add authorization and timeout checks before returning a result."],
+    criteria: ["The tool name and description are specific.", "Inputs are parsed by a typed schema.", "Execution has explicit authorization and failure behavior."],
+    nextLesson: "Day 21 – Agent executor",
+    quiz: [
+      { prompt: "What does a tool description guide?", options: ["When and why the model should select the tool", "Database table encryption", "Whether a user is authorized"], answer: 0, feedback: "Descriptions influence selection; execution code enforces policy." },
+      { prompt: "Who executes a tool?", options: ["Application code after validation", "The model's text generator directly", "The prompt parser alone"], answer: 0, feedback: "The model proposes a call, but application code performs and validates it." },
+      { prompt: "What should a tool input schema restrict?", options: ["Argument names, types, and constraints", "The provider's pricing plan", "Every future agent message"], answer: 0, feedback: "A narrow schema prevents malformed and unexpected arguments." },
+      { prompt: "What should not rely on a tool description?", options: ["Authorization", "Choosing a relevant tool name", "Explaining expected inputs"], answer: 0, feedback: "Authorization must be implemented in executable policy." }
+    ]
+  },
+  21: {
+    objectives: ["Explain the agent executor loop.", "Build a single-agent tool workflow.", "Apply iteration, time, and failure stopping rules."],
+    sections: [
+      { title: "The executor coordinates model decisions", body: "An agent executor repeatedly asks the model what to do, validates tool calls, executes allowed tools, and feeds results back until the model returns a final answer or a limit is reached. The loop is orchestration, not a guarantee of progress." },
+      { title: "Stop conditions are mandatory", body: "Limit iterations, elapsed time, tool calls, cost, and repeated tool arguments. A repeated call should not run forever. Decide whether the fallback is a final explanation, escalation, or human review." },
+      { title: "Preserve failed tool outcomes", body: "Do not interpret a tool error as success. Store or return a concise error outcome to the next step and decide whether the agent can retry safely, continue with degraded evidence, or stop." }
+    ],
+    assignment: ["Build an agent executor with one safe calculator or status tool.", "Set a maximum iteration count and total timeout.", "Test a successful call and a tool-failure path."],
+    criteria: ["The agent has one clear task and bounded loop.", "Tool calls are validated and authorized.", "Success and failure terminate with understandable outcomes."],
+    nextLesson: "Day 22 – Tool calling and execution",
+    quiz: [
+      { prompt: "What is the primary role of an agent executor?", options: ["Coordinate model decisions, tool calls, and stopping conditions", "Store provider secrets", "Compile a graph automatically"], answer: 0, feedback: "The executor manages the loop and tool handoffs." },
+      { prompt: "What prevents an executor from looping forever?", options: ["Iteration, time, call, and repetition limits", "A more detailed prompt only", "A tool that has no error"], answer: 0, feedback: "Explicit limits are needed in addition to prompt instructions." },
+      { prompt: "What should a successful response do with a tool failure?", options: ["Expose or account for the failure instead of hiding it", "Describe it as a successful result", "Retry indefinitely"], answer: 0, feedback: "Final answers must preserve meaningful failure context." },
+      { prompt: "When is a repeated tool call suspicious?", options: ["When identical arguments are sent repeatedly without progress", "Whenever a result is longer than one line", "Whenever a model selects a tool"], answer: 0, feedback: "Repeated calls can indicate a stuck loop and need limits or intervention." }
+    ]
+  },
+  22: {
+    objectives: ["Trace tool-call arguments from model proposal to execution.", "Keep proposed arguments separate from authorized actions.", "Combine tool results with provenance for the next step."],
+    sections: [
+      { title: "Tool calling is a structured proposal", body: "A model can return a tool name and arguments as structured data. That proposal is not itself permission or proof that the arguments are valid. The application resolves identifiers and applies policy before execution." },
+      { title: "Execution is an application boundary", body: "Parse arguments, check authorization, invoke the implementation, apply a timeout, and capture success or failure. A tool result should identify the tool and status and avoid exposing internal details or credentials." },
+      { title: "Feed a bounded result back", body: "The model receives enough evidence to decide the next step, but not unbounded raw payloads. Preserve source or request identifiers for later traceability and distinguish observed output from model inference." }
+    ],
+    assignment: ["Expose a tool that accepts a service name instead of a raw URL.", "Resolve the name to an approved endpoint in application code.", "Record the proposed arguments, executed endpoint identity, status, and result."],
+    criteria: ["Model arguments cannot bypass endpoint authorization.", "Tool execution uses timeouts.", "The result includes enough provenance to explain its source."],
+    nextLesson: "Day 23 – Error handling and tool responses",
+    quiz: [
+      { prompt: "What is a model tool-call proposal?", options: ["A structured request that application code must validate", "An already-authorized write operation", "A verified external fact"], answer: 0, feedback: "The proposal is not the executed action or proof of permission." },
+      { prompt: "Why should a tool accept a service name instead of an arbitrary URL?", options: ["It allows application code to resolve and authorize an approved endpoint", "It makes every URL valid", "It removes the need for validation"], answer: 0, feedback: "Allow-list resolution prevents unrestricted external access." },
+      { prompt: "What should be preserved with a tool result?", options: ["Tool identity, status, and relevant request context", "Full private responses and secrets", "Only a generic success string"], answer: 0, feedback: "Provenance and status support traceability and synthesis." },
+      { prompt: "Who should apply tool authorization?", options: ["Executable application policy", "The model prompt alone", "The tool description text"], answer: 0, feedback: "Policy checks belong in code, not in generated text." }
+    ]
+  },
+  23: {
+    objectives: ["Classify tool failures and normalize them.", "Retry only safe transient failures.", "Return recoverable tool responses without leaking secrets."],
+    sections: [
+      { title: "Failures have different meanings", body: "Invalid arguments, authorization denial, timeout, rate limit, provider outage, and business-rule rejection require different paths. A generic “tool failed” error hides information that helps the agent or operator recover." },
+      { title: "Retries need safety and bounds", body: "Only retry transient failures, preserve idempotency, use backoff, and set a maximum attempt count. Do not retry denied credentials or unsafe writes blindly. Surface a final timeout or retry-exhausted result explicitly." },
+      { title: "Normalize results for the model", body: "Return a concise schema containing success or error code, a user-safe message, and relevant context. Redact credentials and private payloads. Avoid returning raw stack traces to the model or end user." }
+    ],
+    assignment: ["Create a tool response model with status, code, message, and optional result.", "Simulate timeout and authorization-denied outcomes.", "Implement one bounded retry for an idempotent read."],
+    criteria: ["Each failure has a meaningful code.", "Retries are bounded and operation-safe.", "Raw secrets and traces are excluded."],
+    nextLesson: "Day 24 – Introduction to Multi-Agent Systems",
+    quiz: [
+      { prompt: "Which failure is generally unsafe to retry automatically?", options: ["A credential authorization denial", "A transient network timeout on an idempotent read", "A provider 503 with backoff"], answer: 0, feedback: "An authorization denial will not become valid by retrying." },
+      { prompt: "What should a tool response include?", options: ["A status or error code and a safe message", "An unredacted server trace", "A secret from the environment"], answer: 0, feedback: "A normalized response supports recovery without leaking sensitive details." },
+      { prompt: "Why set a retry limit?", options: ["To prevent endless work and uncontrolled cost", "To guarantee success", "To remove the need for error handling"], answer: 0, feedback: "Bounded retries protect dependencies and latency." },
+      { prompt: "How should a timeout differ from success?", options: ["It should return an explicit timeout outcome", "It should be marked as completed", "It should immediately run every tool again"], answer: 0, feedback: "Timeout is a failure state and needs explicit downstream behavior." }
+    ]
+  },
+  24: {
+    objectives: ["Explain why specialized agent roles exist.", "Compare one-agent and multi-agent designs.", "Set boundaries for communication and shared authority."],
+    sections: [
+      { title: "Roles separate responsibilities", body: "A multi-agent system assigns work to separate prompts or processes, such as a researcher, evaluator, and writer. Specialization can improve prompt focus and independent review, but it adds messages and failure points." },
+      { title: "Add agents only for a real need", body: "Use an additional role when specialization, independent validation, or parallel work provides measurable benefit. A single prompt and deterministic pipeline is often simpler. Every agent should have a bounded task and minimal tools." },
+      { title: "Define shared authority", body: "State who can request work, who owns the final answer, and whether an agent can call tools or require approval. Separate agent roles do not create separate permissions unless the application authorizes them." }
+    ],
+    assignment: ["Split a research task into researcher, reviewer, and writer roles.", "For each role, write a goal, allowed tools, output, and stop condition.", "Explain whether all roles are necessary."],
+    criteria: ["Each role has a distinct responsibility.", "Tools and permissions are minimal.", "A final decision owner is identified."],
+    nextLesson: "Day 25 – Agent collaboration and delegation",
+    quiz: [
+      { prompt: "What can justify a multi-agent design?", options: ["Real specialization, parallelism, or independent review", "Adding agents to make every answer look complex", "Giving every role the same broad permissions"], answer: 0, feedback: "A multi-agent design needs a measurable coordination benefit." },
+      { prompt: "What should every agent receive?", options: ["A bounded task and appropriate tools", "Every secret in the system", "Permission to approve every action"], answer: 0, feedback: "Least-privilege and clear task boundaries reduce failure risk." },
+      { prompt: "What is a common cost of multiple agents?", options: ["More communication, latency, and coordination failures", "Guaranteed higher factual accuracy", "Automatic security isolation"], answer: 0, feedback: "Coordination can improve separation but introduces additional costs." },
+      { prompt: "Who should own the final answer?", options: ["A defined coordinator or application workflow", "Every agent simultaneously", "The last tool result"], answer: 0, feedback: "An explicit owner makes completion and accountability clear." }
+    ]
+  },
+  25: {
+    objectives: ["Create a typed delegation handoff.", "Preserve evidence and provenance across agents.", "Define disagreement and escalation behavior."],
+    sections: [
+      { title: "Delegation is a structured subtask", body: "A coordinator sends a receiving agent a clear task, relevant context, available tools, and a stopping condition. Avoid forwarding an entire private conversation when only a few facts are needed." },
+      { title: "A handoff carries evidence", body: "Include source, status, request identifier, and timestamps for important evidence. A writer should distinguish reported facts from interpretations. Missing evidence should remain visible rather than being inferred." },
+      { title: "Resolve disagreement explicitly", body: "The workflow may ask an evaluator for a review, prefer a higher-confidence source, or escalate to a person. It should not use majority vote when the disagreement depends on evidence quality or permissions." }
+    ],
+    assignment: ["Design a researcher-to-writer handoff model.", "Include query, evidence, unresolved issues, and sources.", "Define an escalation result for conflicting evidence."],
+    criteria: ["The handoff schema is typed and limited.", "Evidence provenance is preserved.", "Conflicts have a safe resolution or escalation path."],
+    nextLesson: "Day 26 – Sequential and collaborative execution",
+    quiz: [
+      { prompt: "What should a delegation message contain?", options: ["A clear subtask, needed context, and stopping condition", "Every stored conversation secret", "A broad permission to act externally"], answer: 0, feedback: "Delegation should be specific and least-privileged." },
+      { prompt: "Which handoff field supports evidence traceability?", options: ["Source or provenance", "A decorative response tone", "A random agent name"], answer: 0, feedback: "Source and status help later agents assess and cite evidence." },
+      { prompt: "How should conflicting evidence be handled?", options: ["Escalate or apply an evidence-aware resolution rule", "Assume the latest result is correct", "Hide one side of the conflict"], answer: 0, feedback: "Conflicts require explicit resolution; recency alone is not proof." },
+      { prompt: "What should an agent receive for delegation?", options: ["Only the context needed for its bounded subtask", "The complete credential store", "Permission to overwrite every agent result"], answer: 0, feedback: "Minimizing context and permissions reduces risk." }
+    ]
+  },
+  26: {
+    objectives: ["Choose sequential versus parallel execution.", "Define join behavior for collaborative work.", "Handle partial failure and conflicting outputs."],
+    sections: [
+      { title: "Sequential execution follows dependencies", body: "A writer should run after a researcher has produced evidence. Sequential workflows are easier to trace and avoid using data that does not exist yet. Do not force dependencies into parallel branches merely to reduce elapsed time." },
+      { title: "Parallel execution combines independent results", body: "Independent sources or analyses can run concurrently before a join step synthesizes them. Set a branch limit and timeout. Record every branch outcome so missing evidence is visible." },
+      { title: "The join is a policy boundary", body: "A join should define aggregation, conflict handling, result ranking, and minimum evidence. It may continue with partial evidence, request more work, or stop. Preserve source context during synthesis." }
+    ],
+    assignment: ["Draw a sequential research-to-writing flow.", "Draw a parallel evidence-gathering flow with a join.", "Define one partial-failure and one timeout outcome."],
+    criteria: ["Dependencies determine whether steps run sequentially or in parallel.", "Every branch has a timeout or stopping rule.", "Join behavior is explicit for success and partial failure."],
+    nextLesson: "Day 27 – End-to-end LangChain multi-agent system",
+    quiz: [
+      { prompt: "When should work run sequentially?", options: ["When a later step depends on an earlier result", "Whenever the workflow has multiple agents", "Only when no tool is available"], answer: 0, feedback: "Dependencies require ordered execution." },
+      { prompt: "When can work run in parallel?", options: ["When branches are independent and have bounded limits", "When a writer needs unpublished evidence", "When every branch shares write credentials"], answer: 0, feedback: "Parallel work is suitable for independent I/O or analysis." },
+      { prompt: "What must a join step handle?", options: ["Aggregation, conflicts, and partial branch outcomes", "Only the last branch result", "Provider credentials"], answer: 0, feedback: "The join is responsible for combining evidence according to policy." },
+      { prompt: "How should one timed-out branch affect synthesis?", options: ["Mark evidence as missing and apply the defined partial-failure policy", "Pretend the branch succeeded", "Cancel all unrelated workflows automatically"], answer: 0, feedback: "Timeout context should remain visible to the synthesis step." }
+    ]
+  },
+  27: {
+    objectives: ["Integrate models, prompts, tools, and multiple agents.", "Preserve sources and intermediate state across handoffs.", "Evaluate an end-to-end research assistant for completion and failure."],
+    sections: [
+      { title: "Define the system boundary", body: "The research assistant accepts a bounded user query, uses read-only tools, produces evidence with sources, and writes a concise answer. Keep external writes, secrets, and destructive actions outside the initial system." },
+      { title: "Trace the complete workflow", body: "Record the query, plan, selected tools, tool outcomes, delegated handoffs, join result, and final response. Redact private data and assign a run identifier to correlate traces. Use timeouts and attempt limits at every external wait." },
+      { title: "Evaluate evidence and completion", body: "Test successful research, missing sources, tool failure, conflicting evidence, malformed model output, and refusal or escalation. Evaluate citation quality and whether the answer correctly reflects partial evidence—not only whether it is fluent." }
+    ],
+    assignment: ["Build a small research assistant with a researcher, reviewer, and writer.", "Use at least one tool and preserve source identifiers.", "Add bounded retries, a total timeout, and tests for success and partial failure."],
+    criteria: ["The system completes one end-to-end request with visible sources.", "Tool failures and missing evidence do not become false successes.", "The workflow has bounded execution and a clear fallback."],
+    nextLesson: "Day 28 – Introduction to LangGraph",
+    quiz: [
+      { prompt: "What should the end-to-end research assistant preserve?", options: ["Query, evidence, sources, intermediate outcomes, and final result", "Every secret used by a tool", "One untraceable generated paragraph"], answer: 0, feedback: "Tracing and provenance make completion and failures auditable." },
+      { prompt: "Which action is appropriate for missing source evidence?", options: ["State the limitation or escalate rather than inventing a source", "Produce a plausible citation", "Mark the answer complete with no evidence"], answer: 0, feedback: "Missing evidence must remain visible." },
+      { prompt: "What should be tested beyond a happy path?", options: ["Tool failure, conflicts, invalid output, and partial evidence", "Only response formatting", "Only the fastest request"], answer: 0, feedback: "Failure tests reveal whether the system preserves safety and truthfulness." },
+      { prompt: "What makes the final output reliable?", options: ["Evidence-aware synthesis, explicit limits, and clear failure handling", "Longer prose alone", "More agent messages alone"], answer: 0, feedback: "Reliability comes from evidence and control, not length or agent count." }
+    ]
+  }
+};
+
 const resourceByKeyword = [
   [/(python|async|event loop|coroutine)/i, [resource("Python tutorial", "https://docs.python.org/3/tutorial/"), resource("asyncio · Python docs", "https://docs.python.org/3/library/asyncio.html")]],
   [/(pydantic|validation)/i, [resource("Pydantic documentation", "https://docs.pydantic.dev/latest/")]],
@@ -321,7 +650,13 @@ for (const phase of phases) {
     const matched = resourceByKeyword.find(([pattern]) => pattern.test(title));
     dayRecords.push({
       day, phaseId: phase.id, title, assignment, theory, related,
-      details: phase.id === 1 ? phaseOneLessons[day] : null,
+      details: phase.id === 1
+        ? phaseOneLessons[day]
+        : phase.id === 2
+          ? phaseTwoLessons[day]
+          : phase.id === 3
+            ? phaseThreeLessons[day]
+            : null,
       resources: matched ? matched[1] : phase.resources.slice(0, 2)
     });
   }
