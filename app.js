@@ -156,6 +156,145 @@ const phases = [
   }
 ];
 
+const phaseOneLessons = {
+  1: {
+    objectives: ["Define AI in practical terms.", "Distinguish rule-based, predictive, generative, and agentic capabilities.", "Explain why an agent may combine models, tools, and business rules."],
+    sections: [
+      { title: "What is Artificial Intelligence?", body: "Artificial intelligence is a broad area of computing that builds systems able to perform tasks associated with human intelligence, such as recognizing patterns, understanding language, making predictions, and supporting decisions. Not every AI system learns or behaves autonomously: a carefully written rule system can also be described as AI." },
+      { title: "Three approaches, one example", body: "For a loan application, a traditional rule might say “if the credit score is below 600, send the application for review.” A predictive model can estimate repayment risk from several historical signals. A generative model can summarize the application and explain relevant policy. An agent can gather approved information, call analysis tools, and prepare a recommendation for a person to review. These approaches can work together; agentic AI is not a replacement for every rule or model." },
+      { title: "A useful distinction", body: "Generative AI describes a capability—creating text, images, code, or other content. Agentic AI describes a system pattern: pursuing a goal through a controlled sequence of observations and actions. A generative model may be one component in an agent, but generating a response alone does not make an application an agent." }
+    ],
+    assignment: ["Choose a familiar workflow, such as student attendance or loan review.", "Write one fixed rule, one prediction the system could make, one useful generated explanation, and one multi-step agent task.", "Label which decisions need deterministic rules or human review."],
+    criteria: ["I can give a correct example of traditional, generative, and agentic AI.", "I can explain that these approaches can be combined.", "I can name one boundary or approval point for the agent example."],
+    nextLesson: "Day 2 – Evolution from Chatbots to Autonomous Agents",
+    quiz: [
+      { prompt: "A system marks an employee late when their arrival time is after 9:00 AM. Which approach is this?", options: ["Traditional rule-based system", "Generative AI", "Agentic AI"], answer: 0, feedback: "A fixed if/then condition is a deterministic business rule." },
+      { prompt: "You ask ChatGPT to draft a Spring Boot REST API. Which capability are you primarily using?", options: ["Traditional AI", "Generative AI", "Agentic AI"], answer: 1, feedback: "The main task is generating code from a prompt; no multi-step tool workflow is required." },
+      { prompt: "A system analyzes logs, calls diagnostic tools, plans another check, then reports likely causes. What best describes it?", options: ["Traditional AI only", "Generative AI only", "Agentic AI"], answer: 2, feedback: "It pursues a goal through multiple tool-supported steps and observations." },
+      { prompt: "Which component lets an agent interact with external systems?", options: ["Memory", "Tools", "Prompt"], answer: 1, feedback: "Tools provide callable interfaces to operations such as search, calculation, or approved APIs." }
+    ]
+  },
+  2: {
+    objectives: ["Describe how a simple scripted chatbot differs from an agent.", "Recognize that autonomy exists on a spectrum.", "Identify controls needed as an application takes more actions."],
+    sections: [
+      { title: "From fixed replies to language models", body: "Early chat interfaces often matched a message to a scripted intent and returned a prepared response. Large language models made conversation more flexible: they can interpret varied wording and generate context-sensitive replies. A natural-sounding conversation, by itself, is still not proof that the system can act." },
+      { title: "What makes a workflow agentic?", body: "A tool-using assistant can retrieve information or invoke a bounded operation. An agentic workflow goes further by selecting among possible next steps, observing results, and adapting until it reaches a defined outcome. For example, a support agent might inspect an error report, query a read-only status endpoint, and summarize evidence rather than merely describing troubleshooting steps." },
+      { title: "Autonomy needs guardrails", body: "Autonomy is a design choice, not an all-or-nothing property. Start with read-only tools and clear stopping conditions. Before allowing writes, account changes, deployments, or messages to other people, add authorization, human confirmation, logging, and recovery. More initiative means more responsibility for safe control flow." }
+    ],
+    assignment: ["Draw a two-column flow for a scripted chatbot and a troubleshooting agent responding to “my app is down.”", "Mark where the agent observes tool results and can choose another step.", "Add a human approval gate before any action that changes a system."],
+    criteria: ["I can explain the difference between returning a reply and pursuing a task.", "I can identify at least two observations or steps in an agent workflow.", "I have defined an approval or stopping point."],
+    nextLesson: "Day 3 – LLM Applications vs AI Agents",
+    quiz: [
+      { prompt: "What is the primary job of a scripted FAQ chatbot?", options: ["Match a message to a prepared response", "Run any command needed to solve a problem", "Store every user detail permanently"], answer: 0, feedback: "A basic scripted chatbot maps recognized inputs to prepared replies." },
+      { prompt: "Which behavior most clearly adds an agentic loop?", options: ["Repeating the same response in a different font", "Choosing a tool, observing its result, and deciding what to do next", "Displaying a fixed list of help topics"], answer: 1, feedback: "The key pattern is action followed by observation and a next-step decision." },
+      { prompt: "What should increase when an agent receives more ability to act?", options: ["Unrestricted access", "Permissions, monitoring, and recovery controls", "The number of unrelated tools"], answer: 1, feedback: "Greater autonomy should be matched with tighter authorization and operational safeguards." },
+      { prompt: "A support agent can restart a production service. What is a prudent design?", options: ["Allow every restart automatically", "Require authorization and human approval for the restart", "Hide the restart from logs"], answer: 1, feedback: "Restarting production is consequential; approval, authorization, and auditability belong in the workflow." }
+    ]
+  },
+  3: {
+    objectives: ["Distinguish an LLM-powered application from an agent.", "Recognize model-directed tool or route selection.", "Choose the least autonomous design that meets a requirement."],
+    sections: [
+      { title: "An LLM is not the whole application", body: "An LLM application uses a language model as one component. The surrounding program can retrieve documents, validate input, call the model once, format its answer, and return it. The sequence may be entirely predetermined by ordinary code." },
+      { title: "Where agency enters", body: "In an agentic design, the model or another decision component can select a next operation from a bounded set, such as searching documentation or reading a service status. The application still controls which tools exist, validates arguments, enforces permissions, and decides when the run must stop. Tool use alone does not automatically make a system an agent; a fixed pipeline may call tools without delegating control." },
+      { title: "Use the simplest reliable architecture", body: "If a fixed workflow solves the problem, prefer it: deterministic flows are often easier to test, explain, and operate. Use an agent when the right next step genuinely depends on observations that are not known in advance. Keep policy, validation, and consequential decisions in code or human review rather than relying on prompt wording." }
+    ],
+    assignment: ["Choose a request such as “summarize the latest deployment failure.”", "Sketch a fixed LLM application pipeline and an agent version.", "Circle which step in the agent version is selected dynamically, then list which controls remain in application code."],
+    criteria: ["I can describe a fixed LLM workflow without calling it an agent.", "I can point to the dynamic decision in an agent design.", "I can justify which approach is simpler and safer for my example."],
+    nextLesson: "Day 4 – Agentic Behaviors: Reasoning, Planning, and Memory",
+    quiz: [
+      { prompt: "A program always retrieves one document, sends it to an LLM, and returns a summary. What is the simplest description?", options: ["A fixed LLM application workflow", "Necessarily an autonomous agent", "A database engine"], answer: 0, feedback: "The model is part of a predetermined pipeline; no dynamic next-step choice is described." },
+      { prompt: "What most strongly suggests an agentic design?", options: ["The response contains generated text", "The system selects a bounded next tool based on what it observes", "The application has a user interface"], answer: 1, feedback: "Selecting a next action based on observations is a defining agentic behavior." },
+      { prompt: "Who should enforce tool authorization and validate tool arguments?", options: ["Application code", "The prompt alone", "The user interface theme"], answer: 0, feedback: "Prompts can guide behavior, but the application must enforce security and validation." },
+      { prompt: "When is a deterministic workflow usually preferable?", options: ["When the steps are known and predictable", "Whenever a model is available", "Only when there is no user input"], answer: 0, feedback: "Known steps are easier to test and operate when encoded as a deterministic workflow." }
+    ]
+  },
+  4: {
+    objectives: ["Explain reasoning, planning, and memory in practical terms.", "Trace a basic observe–decide–act loop.", "Treat model-generated plans as proposals that require validation."],
+    sections: [
+      { title: "Reasoning and planning", body: "Reasoning is the process of considering information and possible actions. Planning organizes a goal into steps—for example, inspect the error message, check service configuration, then compare the result with database status. A model can propose this plan, but application code should reject unavailable, unauthorized, or unbounded steps." },
+      { title: "Memory and state", body: "Memory supplies information beyond the immediate input. Working state may hold the current error, tool results, and steps already attempted. Longer-lived memory might store a user-approved preference or a conversation summary. Save only what is useful and appropriate; distinguish remembered facts from retrieved evidence." },
+      { title: "A bounded agent loop", body: "A simple loop is: receive a goal and context, choose an allowed action, execute it, observe the result, and decide whether to continue or finish. Include a maximum number of steps, a timeout, and an explicit final or escalation path. A plan is not evidence that a step succeeded—the tool result is." }
+    ],
+    assignment: ["For a database connection error, draw the agent loop from user request to final report.", "Label one example of current state and one example of optional long-term memory.", "Add a limit and a condition that causes the agent to stop or ask a person."],
+    criteria: ["My diagram distinguishes planning from execution.", "I have included state and an observation after tool use.", "My workflow has a clear limit and completion or escalation route."],
+    nextLesson: "Day 5 – Tool Use and Decision-Making",
+    quiz: [
+      { prompt: "What does planning do in an agent workflow?", options: ["Organizes a goal into steps", "Guarantees every claim is true", "Automatically grants tool permissions"], answer: 0, feedback: "Planning proposes an organized path; it does not prove correctness or grant authority." },
+      { prompt: "Which is an example of working state for a troubleshooting run?", options: ["The current error and results from checks already run", "An unrelated user's private account details", "A permanent copy of every prompt"], answer: 0, feedback: "Working state records task-relevant context needed during the current run." },
+      { prompt: "After an agent calls a status tool, what should guide its next decision?", options: ["The observed tool result", "The assumption that the tool succeeded", "A random unrelated memory"], answer: 0, feedback: "The result is the observation used to decide whether to continue, change route, or finish." },
+      { prompt: "Why should an agent loop have a step limit?", options: ["To prevent unbounded retries and cost", "To make its answer longer", "To avoid validating tool output"], answer: 0, feedback: "A limit prevents runaway execution and gives the workflow a predictable stopping path." }
+    ]
+  },
+  5: {
+    objectives: ["Describe a tool as an application-controlled interface.", "Identify the basic model request–tool execution–result cycle.", "Set appropriate boundaries for consequential tools."],
+    sections: [
+      { title: "What is a tool?", body: "A tool is a named operation the application makes available, such as a calculator, a documentation search, or a read-only service-status check. Its schema defines the inputs it accepts. A tool should have one clear purpose and return only the information the next step needs." },
+      { title: "The tool-call cycle", body: "The model may request a tool and provide arguments. Application code validates the request, checks authorization, executes the operation, and sends a result back into the workflow. The model's request is not the same as a completed action: report success only after the tool confirms it." },
+      { title: "Permission boundaries", body: "Read-only tools are a good starting point. For writes or external effects, use least-privilege credentials, validate targets, limit rate and scope, and require human approval when the consequences warrant it. Tool descriptions help a model choose correctly, but they are not access controls." }
+    ],
+    assignment: ["Design a calculator tool with a name, purpose, input fields, and output.", "Write one invalid input and the explicit error the tool should return.", "Describe a separate approval rule for a tool that changes production settings."],
+    criteria: ["The tool has a narrow, understandable purpose and typed inputs.", "I can explain what application code validates before execution.", "I have separated read-only actions from consequential changes."],
+    nextLesson: "Day 6 – Limitations of Plain LLMs",
+    quiz: [
+      { prompt: "What is a tool in an agent system?", options: ["A controlled interface to an operation outside the model", "A special kind of user prompt", "A guarantee that the model is correct"], answer: 0, feedback: "The application exposes an operation through a defined interface the model may request." },
+      { prompt: "Who should validate arguments and execute a requested tool?", options: ["Application code", "The model without checks", "A CSS stylesheet"], answer: 0, feedback: "The application owns validation, authorization, and execution." },
+      { prompt: "When can the system truthfully report a tool action as successful?", options: ["After receiving a confirming success result", "As soon as the model asks for it", "Whenever the prompt says “success”"], answer: 0, feedback: "A request is not proof of execution; rely on the tool's actual result." },
+      { prompt: "What is a sensible starting permission for a learning agent?", options: ["Read-only access to a narrow data source", "Administrator access to every system", "Credentials copied into the prompt"], answer: 0, feedback: "Narrow read-only access limits the impact of mistakes while exploring tool use." }
+    ]
+  },
+  6: {
+    objectives: ["Name important limitations of an LLM without external tools.", "Distinguish plausible language from verified evidence.", "Choose a mitigation suited to a specific limitation."],
+    sections: [
+      { title: "Plausible does not mean true", body: "A language model generates likely continuations based on patterns learned during training and the context it receives. It can produce an answer that sounds confident while containing incorrect details, missing context, or invented references. Fluent wording is not a verification method." },
+      { title: "Knowledge, context, and execution limits", body: "A model may not know recent changes, private system state, or facts omitted from the prompt. It also has a finite context window and cannot directly inspect a server or perform an action unless the application supplies an appropriate tool. Even with tools, results can be incomplete, stale, or unavailable." },
+      { title: "Mitigate and communicate uncertainty", body: "Retrieval can provide relevant sources; tools can check live state; schemas and deterministic rules can constrain outputs; evaluations can reveal recurring failures. Each addresses particular risks rather than removing all risk. Show evidence and uncertainty, verify important claims, and provide a safe escalation path when information is missing." }
+    ],
+    assignment: ["List three failure modes for a model asked to explain a current production incident without tools.", "For each, choose a mitigation (for example, log retrieval, status API, or human confirmation).", "Write one sentence the system should use when it lacks enough evidence."],
+    criteria: ["I can explain why a confident answer may still be wrong.", "Each mitigation in my list addresses a named failure mode.", "My example communicates uncertainty instead of inventing facts."],
+    nextLesson: "Day 7 – Agent Architecture: Prompts, Tools, Memory, and Reflection",
+    quiz: [
+      { prompt: "Why can an LLM give a plausible but false answer?", options: ["It generates likely language, not guaranteed verified facts", "It automatically checks every claim against the live internet", "It cannot produce fluent language"], answer: 0, feedback: "Fluency reflects language generation, not guaranteed factual verification." },
+      { prompt: "How can an application check a current service status?", options: ["Use an authorized live status tool and inspect its result", "Ask the model to guess from its training", "Increase the font size"], answer: 0, feedback: "A live, authorized tool can provide current evidence that the model alone may not have." },
+      { prompt: "What does retrieval help with?", options: ["Providing relevant source material to the model", "Guaranteeing every generated conclusion is correct", "Giving the agent unlimited permissions"], answer: 0, feedback: "Retrieval supplies context; the answer still needs grounding and verification." },
+      { prompt: "What should an agent do when required evidence is unavailable?", options: ["State the limitation and ask for evidence or escalate", "Invent a likely cause", "Claim that a tool succeeded"], answer: 0, feedback: "Explicit uncertainty and a safe next step are better than fabricated confidence." }
+    ]
+  },
+  7: {
+    objectives: ["Identify the main layers in a basic agent architecture.", "Explain how state and orchestration connect model decisions to tools.", "Define reflection as evaluation against criteria with a stopping rule."],
+    sections: [
+      { title: "Separate the responsibilities", body: "A basic architecture can include a user interface, an orchestrator, an LLM, tool adapters, task state or memory, and an output or review step. Prompts guide model behavior; tools expose operations; application code validates and authorizes calls; orchestration controls the sequence. Keeping these responsibilities distinct makes the system easier to test." },
+      { title: "State, observability, and evidence", body: "Record the relevant inputs, decisions, tool outcomes, and final result so an operator can understand what happened. Avoid collecting unnecessary sensitive data. Keep evidence attached to the conclusion it supports, and handle tool errors explicitly rather than hiding them behind a success-shaped response." },
+      { title: "Reflection with a purpose", body: "Reflection can be a check such as “does this answer cite a log excerpt and distinguish facts from hypotheses?” If it fails, the workflow may gather missing evidence, revise once, or ask a human. Set a measurable check and retry limit; repeated model self-critique without criteria can add cost without improving reliability." }
+    ],
+    assignment: ["Draw a support-agent diagram with user input, orchestrator, LLM, two tools, state, and final response.", "Mark where tool permissions and errors are handled.", "Add a quality check with a retry limit and an escalation route."],
+    criteria: ["My diagram shows the control flow and tool result returning to the orchestrator.", "I have identified what should be recorded and what should not be stored.", "My reflection check has a criterion, limit, and fallback."],
+    nextLesson: "Day 8 – Environment Instructions and Human Feedback",
+    quiz: [
+      { prompt: "What is the orchestrator responsible for?", options: ["Coordinating steps, state, and control flow", "Replacing every security check with prompt text", "Guaranteeing model output is factual"], answer: 0, feedback: "The orchestrator manages how components run and how the workflow proceeds." },
+      { prompt: "What is a useful reflection check?", options: ["Verify an answer meets explicit evidence criteria", "Ask the model to criticize itself forever", "Assume every tool result is correct"], answer: 0, feedback: "A defined criterion makes evaluation actionable and testable." },
+      { prompt: "Why keep tool adapters and authorization in application code?", options: ["To validate requests and control access outside the model", "To make prompts longer", "To eliminate all possible system failures"], answer: 0, feedback: "Programmatic boundaries enforce permissions and validation reliably." },
+      { prompt: "What should a system do after a bounded retry still fails its quality check?", options: ["Escalate or return a clear limitation", "Retry forever", "Hide the failed check"], answer: 0, feedback: "A clear fallback prevents unbounded execution and concealing failure." }
+    ]
+  },
+  8: {
+    objectives: ["Describe what environment instructions should make clear.", "Design human feedback as part of workflow control.", "Identify actions that warrant explicit approval."],
+    sections: [
+      { title: "Instructions define the operating context", body: "Environment instructions tell an agent what task it is performing, which resources are available, what constraints apply, and when it must stop. They should be specific and consistent with the tools actually provided. Instructions guide behavior, but application-level permission checks remain necessary." },
+      { title: "Human feedback is a control point", body: "A person may correct an assumption, provide missing context, choose among options, or approve a proposed action. Show the reviewer what will happen and the evidence behind it; capture their decision and resume the workflow only along an allowed path. A vague “approve?” prompt is not enough for a consequential action." },
+      { title: "Approval, refusal, and auditability", body: "Require human approval before actions such as changing production configuration, deleting data, sending an external message, or spending money when those actions are in scope. Make rejection and timeout explicit outcomes. Record the decision needed to audit the workflow, while minimizing sensitive information in logs." }
+    ],
+    assignment: ["Write short operating instructions for a read-only Spring Boot error investigator.", "List allowed tools, forbidden actions, and a clear stop condition.", "Add an approval card for a proposed production change with action, target, reason, evidence, and approve/reject choices."],
+    criteria: ["Instructions define the task, tool boundaries, and stop condition.", "The reviewer can understand the proposed action and its evidence.", "Approval, rejection, and timeout each have a defined workflow outcome."],
+    nextLesson: "Day 9 – Python Fundamentals Revision",
+    quiz: [
+      { prompt: "What should environment instructions define?", options: ["Task context, available resources, constraints, and stop conditions", "Only the desired response tone", "A way to bypass application authorization"], answer: 0, feedback: "Instructions clarify operating context, but do not replace programmatic access checks." },
+      { prompt: "What should a human reviewer see before approving an action?", options: ["The proposed action, target, reason, and relevant evidence", "Only a button labeled “approve”", "Unrelated private conversation history"], answer: 0, feedback: "A reviewer needs enough context to make an informed decision." },
+      { prompt: "Which action commonly deserves an approval gate?", options: ["Changing production configuration", "Formatting a draft explanation", "Reading a public help page"], answer: 0, feedback: "Changing production state has consequences and should be explicitly authorized." },
+      { prompt: "What should happen if an approval request times out?", options: ["Follow an explicit safe timeout path, such as pause or cancel", "Proceed as if approved", "Retry without limit"], answer: 0, feedback: "A timeout is not consent; the workflow needs a defined safe outcome." }
+    ]
+  }
+};
+
 const resourceByKeyword = [
   [/(python|async|event loop|coroutine)/i, [resource("Python tutorial", "https://docs.python.org/3/tutorial/"), resource("asyncio · Python docs", "https://docs.python.org/3/library/asyncio.html")]],
   [/(pydantic|validation)/i, [resource("Pydantic documentation", "https://docs.pydantic.dev/latest/")]],
@@ -182,6 +321,7 @@ for (const phase of phases) {
     const matched = resourceByKeyword.find(([pattern]) => pattern.test(title));
     dayRecords.push({
       day, phaseId: phase.id, title, assignment, theory, related,
+      details: phase.id === 1 ? phaseOneLessons[day] : null,
       resources: matched ? matched[1] : phase.resources.slice(0, 2)
     });
   }
@@ -360,11 +500,50 @@ function renderLesson(dayNumber) {
   if (!lesson) return;
   const phase = phases.find((entry) => entry.id === lesson.phaseId);
   const isDone = completed.has(dayNumber);
+  const details = lesson.details;
+  const detailsMarkup = details ? `
+    <div class="expanded-lesson">
+    <div class="modal-section">
+      <h3>Today's learning objectives</h3>
+      <ul class="lesson-bullets">${details.objectives.map((item) => `<li>${safeText(item)}</li>`).join("")}</ul>
+    </div>
+    ${details.sections.map((section) => `
+      <div class="modal-section"><h3>${safeText(section.title)}</h3><p>${safeText(section.body)}</p></div>
+    `).join("")}
+    <section class="modal-section lesson-quiz" aria-labelledby="quiz-title-${dayNumber}">
+      <h3 id="quiz-title-${dayNumber}">Knowledge check · ${details.quiz.length} questions</h3>
+      <p class="quiz-intro">Choose one answer for each question, then submit to see your score and explanations.</p>
+      ${details.quiz.map((question, questionIndex) => `
+        <fieldset class="quiz-question">
+          <legend>${questionIndex + 1}. ${safeText(question.prompt)}</legend>
+          ${question.options.map((option, optionIndex) => `
+            <label class="quiz-option">
+              <input type="radio" name="quiz-${dayNumber}-${questionIndex}" value="${optionIndex}" />
+              <span>${safeText(option)}</span>
+            </label>
+          `).join("")}
+        </fieldset>
+      `).join("")}
+      <button class="quiz-submit" type="button" data-quiz-submit="${dayNumber}">Submit answers</button>
+      <div class="quiz-feedback" id="quiz-feedback-${dayNumber}" aria-live="polite" aria-atomic="true"></div>
+    </section>
+    <div class="modal-section">
+      <h3>Today's practical assignment</h3>
+      <ol class="lesson-bullets">${details.assignment.map((item) => `<li>${safeText(item)}</li>`).join("")}</ol>
+    </div>
+    <div class="modal-section">
+      <h3>Completion criteria</h3>
+      <ul class="lesson-bullets">${details.criteria.map((item) => `<li>${safeText(item)}</li>`).join("")}</ul>
+    </div>
+    <div class="modal-section next-lesson"><b>Your next lesson:</b> ${safeText(details.nextLesson)}</div>
+    </div>
+  ` : "";
   modalContent.innerHTML = `
     <div class="modal-eyebrow"><span>PHASE ${String(phase.id).padStart(2, "0")} · ${safeText(phase.short.toUpperCase())}</span><span>DAY ${String(dayNumber).padStart(2, "0")} / 90</span></div>
     <h2 id="modal-title">${safeText(lesson.title)}</h2>
     <p class="modal-assignment"><b>Put it into practice:</b> ${safeText(lesson.assignment)}</p>
     <div class="modal-section"><h3>The idea, in context</h3><p>${safeText(lesson.theory)}</p></div>
+    ${detailsMarkup}
     <div class="modal-section"><h3>Prerequisites</h3><div class="concept-chips">${phase.prerequisites.map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
     <div class="modal-section"><h3>Explore nearby concepts</h3><div class="concept-chips">${(lesson.related.length ? lesson.related : ["Apply the phase outcome", "Review the previous phase"]).map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
     <div class="modal-section"><h3>Keep learning</h3><div class="resource-list">${lesson.resources.map((item) => `<a class="resource-link" href="${safeText(item.url)}" target="_blank" rel="noreferrer">${safeText(item.label)}<span>↗</span></a>`).join("")}</div></div>
@@ -541,6 +720,38 @@ modalBackdrop.addEventListener("click", (event) => {
   if (event.target === modalBackdrop) closeLesson();
 });
 modalContent.addEventListener("click", (event) => {
+  const quizButton = event.target.closest("[data-quiz-submit]");
+  if (quizButton) {
+    const dayNumber = Number(quizButton.dataset.quizSubmit);
+    const lesson = dayRecords.find((entry) => entry.day === dayNumber);
+    const feedbackElement = document.querySelector(`#quiz-feedback-${dayNumber}`);
+    const selectedAnswers = lesson.details.quiz.map((question, index) => (
+      modalContent.querySelector(`input[name="quiz-${dayNumber}-${index}"]:checked`)
+    ));
+    const unansweredIndex = selectedAnswers.findIndex((answer) => !answer);
+    if (unansweredIndex !== -1) {
+      feedbackElement.textContent = `Please answer all ${lesson.details.quiz.length} questions before submitting.`;
+      modalContent.querySelector(`input[name="quiz-${dayNumber}-${unansweredIndex}"]`)?.focus();
+      return;
+    }
+
+    const score = selectedAnswers.reduce((total, answer, index) => (
+      total + (Number(answer.value) === lesson.details.quiz[index].answer ? 1 : 0)
+    ), 0);
+    const resultItems = lesson.details.quiz.map((question, index) => {
+      const isCorrect = Number(selectedAnswers[index].value) === question.answer;
+      return `<li class="${isCorrect ? "is-correct" : "is-incorrect"}">
+        <strong>Question ${index + 1}: ${isCorrect ? "Correct" : "Review"}</strong>
+        <p>Answer: ${safeText(question.options[question.answer])}</p>
+        <p>${safeText(question.feedback)}</p>
+      </li>`;
+    }).join("");
+    feedbackElement.innerHTML = `
+      <p class="quiz-score">You scored ${score} out of ${lesson.details.quiz.length}.</p>
+      <ol class="quiz-results">${resultItems}</ol>
+    `;
+    return;
+  }
   const button = event.target.closest("[data-modal-complete]");
   if (!button) return;
   toggleComplete(Number(button.dataset.modalComplete));
