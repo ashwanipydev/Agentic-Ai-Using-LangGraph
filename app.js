@@ -679,13 +679,13 @@ let appearance = readAppearance();
 let activeFilter = "all";
 let query = "";
 let toastTimeout;
+let selectedDay = null;
 
 const phaseNav = document.querySelector("#phase-nav");
 const phaseList = document.querySelector("#phase-list");
 const phaseFilters = document.querySelector("#phase-filters");
-const modalBackdrop = document.querySelector("#modal-backdrop");
-const modalContent = document.querySelector("#modal-content");
-const modalClose = document.querySelector("#modal-close");
+const lessonViewer = document.querySelector("#lesson-viewer");
+const lessonContent = document.querySelector("#lesson-content");
 const toast = document.querySelector("#toast");
 
 function readAppearance() {
@@ -782,7 +782,7 @@ function renderNavigation() {
       <div class="phase-body" id="phase-body-${phase.id}"><div class="phase-body-inner">
         <div class="phase-intro"><p>${safeText(phase.intro)}</p><span class="phase-goal"><b>✳</b> ${safeText(phase.outcome)}</span></div>
         <div class="lesson-list">${phaseDays.map((lesson) => `
-          <div class="lesson-row" data-day="${lesson.day}" role="button" tabindex="0" aria-label="Open day ${lesson.day}: ${safeText(lesson.title)}">
+          <div class="lesson-row ${selectedDay === lesson.day ? "selected" : ""}" data-day="${lesson.day}" role="button" tabindex="0" ${selectedDay === lesson.day ? 'aria-current="step"' : ""} aria-label="Open day ${lesson.day}: ${safeText(lesson.title)}">
             <span class="lesson-day">DAY ${String(lesson.day).padStart(2, "0")}</span>
             <span class="lesson-info"><strong>${safeText(lesson.title)}</strong><span>${safeText(lesson.assignment)}</span></span>
             <span class="lesson-open"><button class="lesson-check ${completed.has(lesson.day) ? "done" : ""}" data-complete="${lesson.day}" aria-label="${completed.has(lesson.day) ? "Mark incomplete" : "Mark complete"}" aria-pressed="${completed.has(lesson.day)}">✓</button><span aria-hidden="true">↗</span></span>
@@ -827,7 +827,7 @@ function toggleComplete(day) {
   }
   persistProgress();
   updateProgress();
-  if (modalBackdrop.classList.contains("open")) renderLesson(day);
+  if (selectedDay === day) renderLesson(day);
 }
 
 function renderLesson(dayNumber) {
@@ -838,14 +838,14 @@ function renderLesson(dayNumber) {
   const details = lesson.details;
   const detailsMarkup = details ? `
     <div class="expanded-lesson">
-    <div class="modal-section">
+    <div class="lesson-section">
       <h3>Today's learning objectives</h3>
       <ul class="lesson-bullets">${details.objectives.map((item) => `<li>${safeText(item)}</li>`).join("")}</ul>
     </div>
     ${details.sections.map((section) => `
-      <div class="modal-section"><h3>${safeText(section.title)}</h3><p>${safeText(section.body)}</p></div>
+      <div class="lesson-section"><h3>${safeText(section.title)}</h3><p>${safeText(section.body)}</p></div>
     `).join("")}
-    <section class="modal-section lesson-quiz" aria-labelledby="quiz-title-${dayNumber}">
+    <section class="lesson-section lesson-quiz" aria-labelledby="quiz-title-${dayNumber}">
       <h3 id="quiz-title-${dayNumber}">Knowledge check · ${details.quiz.length} questions</h3>
       <p class="quiz-intro">Choose one answer for each question, then submit to see your score and explanations.</p>
       ${details.quiz.map((question, questionIndex) => `
@@ -862,41 +862,71 @@ function renderLesson(dayNumber) {
       <button class="quiz-submit" type="button" data-quiz-submit="${dayNumber}">Submit answers</button>
       <div class="quiz-feedback" id="quiz-feedback-${dayNumber}" aria-live="polite" aria-atomic="true"></div>
     </section>
-    <div class="modal-section">
+    <div class="lesson-section">
       <h3>Today's practical assignment</h3>
       <ol class="lesson-bullets">${details.assignment.map((item) => `<li>${safeText(item)}</li>`).join("")}</ol>
     </div>
-    <div class="modal-section">
+    <div class="lesson-section">
       <h3>Completion criteria</h3>
       <ul class="lesson-bullets">${details.criteria.map((item) => `<li>${safeText(item)}</li>`).join("")}</ul>
     </div>
-    <div class="modal-section next-lesson"><b>Your next lesson:</b> ${safeText(details.nextLesson)}</div>
+    <div class="lesson-section next-lesson"><b>Your next lesson:</b> ${safeText(details.nextLesson)}</div>
     </div>
   ` : "";
-  modalContent.innerHTML = `
-    <div class="modal-eyebrow"><span>PHASE ${String(phase.id).padStart(2, "0")} · ${safeText(phase.short.toUpperCase())}</span><span>DAY ${String(dayNumber).padStart(2, "0")} / 90</span></div>
-    <h2 id="modal-title">${safeText(lesson.title)}</h2>
-    <p class="modal-assignment"><b>Put it into practice:</b> ${safeText(lesson.assignment)}</p>
-    <div class="modal-section"><h3>The idea, in context</h3><p>${safeText(lesson.theory)}</p></div>
+  lessonContent.innerHTML = `
+    <div class="lesson-eyebrow"><span>PHASE ${String(phase.id).padStart(2, "0")} · ${safeText(phase.short.toUpperCase())}</span><span>DAY ${String(dayNumber).padStart(2, "0")} / 90</span></div>
+    <h2 class="lesson-title" id="lesson-title" tabindex="-1" aria-live="polite">${safeText(lesson.title)}</h2>
+    <p class="lesson-assignment"><b>Put it into practice:</b> ${safeText(lesson.assignment)}</p>
+    <div class="lesson-section"><h3>The idea, in context</h3><p>${safeText(lesson.theory)}</p></div>
     ${detailsMarkup}
-    <div class="modal-section"><h3>Prerequisites</h3><div class="concept-chips">${phase.prerequisites.map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
-    <div class="modal-section"><h3>Explore nearby concepts</h3><div class="concept-chips">${(lesson.related.length ? lesson.related : ["Apply the phase outcome", "Review the previous phase"]).map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
-    <div class="modal-section"><h3>Keep learning</h3><div class="resource-list">${lesson.resources.map((item) => `<a class="resource-link" href="${safeText(item.url)}" target="_blank" rel="noreferrer">${safeText(item.label)}<span>↗</span></a>`).join("")}</div></div>
-    <div class="modal-bottom"><small>Phase outcome: ${safeText(phase.outcome)}</small><button class="complete-button ${isDone ? "is-done" : ""}" data-modal-complete="${dayNumber}">${isDone ? "✓ Completed" : "Mark day complete →"}</button></div>`;
+    <div class="lesson-section"><h3>Prerequisites</h3><div class="concept-chips">${phase.prerequisites.map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
+    <div class="lesson-section"><h3>Explore nearby concepts</h3><div class="concept-chips">${(lesson.related.length ? lesson.related : ["Apply the phase outcome", "Review the previous phase"]).map((item) => `<span>${safeText(item)}</span>`).join("")}</div></div>
+    <div class="lesson-section"><h3>Keep learning</h3><div class="resource-list">${lesson.resources.map((item) => `<a class="resource-link" href="${safeText(item.url)}" target="_blank" rel="noreferrer">${safeText(item.label)}<span>↗</span></a>`).join("")}</div></div>
+    <div class="lesson-bottom">
+      <button class="lesson-nav-button" type="button" data-navigate-day="${dayNumber - 1}" ${dayNumber === 1 ? "disabled" : ""}>← Previous day</button>
+      <small>Phase outcome: ${safeText(phase.outcome)}</small>
+      <button class="complete-button ${isDone ? "is-done" : ""}" data-lesson-complete="${dayNumber}">${isDone ? "✓ Completed" : "Mark day complete →"}</button>
+      <button class="lesson-nav-button" type="button" data-navigate-day="${dayNumber + 1}" ${dayNumber === 90 ? "disabled" : ""}>Next day →</button>
+    </div>`;
+  lessonViewer.hidden = false;
+  updateSelectedDay(dayNumber);
 }
 
-function openLesson(day) {
+function updateSelectedDay(day) {
+  selectedDay = day;
+  document.querySelectorAll(".lesson-row").forEach((row) => {
+    const isSelected = Number(row.dataset.day) === day;
+    row.classList.toggle("selected", isSelected);
+    if (isSelected) row.setAttribute("aria-current", "step");
+    else row.removeAttribute("aria-current");
+  });
+  const lesson = dayRecords.find((entry) => entry.day === day);
+  document.querySelectorAll(".phase-nav a").forEach((link) => {
+    link.classList.toggle("active", Number(link.dataset.navPhase) === lesson.phaseId);
+  });
+}
+
+function openLesson(day, focusViewer = false) {
+  if (!dayRecords.some((lesson) => lesson.day === day)) return;
+  const lesson = dayRecords.find((entry) => entry.day === day);
+  const phaseCard = document.querySelector(`#phase-${lesson.phaseId}`);
+  const lessonRow = phaseList.querySelector(`.lesson-row[data-day="${day}"]`);
+  if (phaseCard?.hidden || lessonRow?.hidden) {
+    activeFilter = "all";
+    query = "";
+    document.querySelector("#search-input").value = "";
+    phaseFilters.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.classList.toggle("active", chip.dataset.filter === "all");
+    });
+    applyFilters();
+  }
+  phaseCard?.classList.add("open");
+  phaseCard?.querySelector(".phase-head")?.setAttribute("aria-expanded", "true");
   renderLesson(day);
-  modalBackdrop.classList.add("open");
-  modalBackdrop.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-  modalClose.focus();
-}
-
-function closeLesson() {
-  modalBackdrop.classList.remove("open");
-  modalBackdrop.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+  if (focusViewer) {
+    document.querySelector("#lesson-title").focus();
+  }
+  lessonViewer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function showToast(message) {
@@ -1013,7 +1043,7 @@ phaseList.addEventListener("keydown", (event) => {
   const row = event.target.closest(".lesson-row");
   if (row && (event.key === "Enter" || event.key === " ") && event.target === row) {
     event.preventDefault();
-    openLesson(Number(row.dataset.day));
+    openLesson(Number(row.dataset.day), true);
   }
 });
 
@@ -1050,23 +1080,19 @@ document.querySelector("#mobile-scrim").addEventListener("click", () => {
   document.querySelector("#mobile-scrim").classList.remove("visible");
   document.querySelector("#menu-toggle").setAttribute("aria-expanded", "false");
 });
-modalClose.addEventListener("click", closeLesson);
-modalBackdrop.addEventListener("click", (event) => {
-  if (event.target === modalBackdrop) closeLesson();
-});
-modalContent.addEventListener("click", (event) => {
+lessonContent.addEventListener("click", (event) => {
   const quizButton = event.target.closest("[data-quiz-submit]");
   if (quizButton) {
     const dayNumber = Number(quizButton.dataset.quizSubmit);
     const lesson = dayRecords.find((entry) => entry.day === dayNumber);
-    const feedbackElement = document.querySelector(`#quiz-feedback-${dayNumber}`);
+    const feedbackElement = lessonContent.querySelector(`#quiz-feedback-${dayNumber}`);
     const selectedAnswers = lesson.details.quiz.map((question, index) => (
-      modalContent.querySelector(`input[name="quiz-${dayNumber}-${index}"]:checked`)
+      lessonContent.querySelector(`input[name="quiz-${dayNumber}-${index}"]:checked`)
     ));
     const unansweredIndex = selectedAnswers.findIndex((answer) => !answer);
     if (unansweredIndex !== -1) {
       feedbackElement.textContent = `Please answer all ${lesson.details.quiz.length} questions before submitting.`;
-      modalContent.querySelector(`input[name="quiz-${dayNumber}-${unansweredIndex}"]`)?.focus();
+      lessonContent.querySelector(`input[name="quiz-${dayNumber}-${unansweredIndex}"]`)?.focus();
       return;
     }
 
@@ -1087,13 +1113,18 @@ modalContent.addEventListener("click", (event) => {
     `;
     return;
   }
-  const button = event.target.closest("[data-modal-complete]");
-  if (!button) return;
-  toggleComplete(Number(button.dataset.modalComplete));
+  const completeButton = event.target.closest("[data-lesson-complete]");
+  if (completeButton) {
+    toggleComplete(Number(completeButton.dataset.lessonComplete));
+    return;
+  }
+  const navigationButton = event.target.closest("[data-navigate-day]");
+  if (navigationButton && !navigationButton.disabled) {
+    openLesson(Number(navigationButton.dataset.navigateDay), true);
+  }
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    closeLesson();
     if (!document.querySelector("#appearance-panel").hidden) {
       closeAppearance();
       document.querySelector("#appearance-trigger").focus();

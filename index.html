@@ -144,6 +144,9 @@
           <label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Find a topic or day…" aria-label="Search lessons" /><kbd>⌘ K</kbd></label>
         </div>
         <div class="phase-list" id="phase-list"></div>
+        <section class="lesson-viewer" id="lesson-viewer" aria-label="Selected lesson" hidden>
+          <div id="lesson-content"></div>
+        </section>
       </section>
 
       <section class="project-section section-wrap" id="projects">
@@ -208,12 +211,6 @@
       </footer>
     </main>
     <div class="mobile-scrim" id="mobile-scrim"></div>
-    <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
-      <section class="lesson-modal" id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <button class="modal-close" id="modal-close" aria-label="Close lesson">×</button>
-        <div id="modal-content"></div>
-      </section>
-    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
